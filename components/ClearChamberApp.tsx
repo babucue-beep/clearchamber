@@ -63,6 +63,7 @@ import {
 } from "@/lib/chamberDirectory";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { FirmAllCodesSearch } from "@/components/FirmAllCodesSearch";
+import { FirmBarCouncilDirectory } from "@/components/FirmBarCouncilDirectory";
 import {
   ClearChamberCrest,
   ClearChamberLogo,
@@ -1923,6 +1924,9 @@ export function ClearChamberApp({
                   ) : null}
                 </section>
               ) : null}
+
+              {/* Firm Mode Only: Bar Council & Committee Registry */}
+              {isFirm ? <FirmBarCouncilDirectory /> : null}
             </div>
           ) : null}
 
