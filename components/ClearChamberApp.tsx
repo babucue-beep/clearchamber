@@ -15,6 +15,7 @@ import {
   FileText,
   Flag,
   Info,
+  Loader2,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -143,6 +144,9 @@ export function ClearChamberApp({
   const [refId, setRefId] = React.useState<string>("CC-2026-CTZ-DRAFT");
   const [simulation, setSimulation] = React.useState<SimulationOutline | null>(null);
   const [simLoading, setSimLoading] = React.useState(false);
+  const [analysisError, setAnalysisError] = React.useState<string | null>(null);
+  const [lastUpdatedFlash, setLastUpdatedFlash] = React.useState<string | null>(null);
+  const outputPanelRef = React.useRef<HTMLDivElement | null>(null);
 
   const [lawSearch, setLawSearch] = React.useState("");
   const [lawFamilyFilter, setLawFamilyFilter] = React.useState<
@@ -182,34 +186,79 @@ export function ClearChamberApp({
     checklist.length > 0 ? Math.round((completedCount / checklist.length) * 100) : 0;
 
   const runAnalysis = React.useCallback(
-    async (textToAnalyze: string, targetMode: ClearChamberMode = mode) => {
+    async (
+      textToAnalyze: string,
+      targetMode: ClearChamberMode = mode,
+      shouldScroll = false,
+    ) => {
       const trimmed = textToAnalyze.trim();
       if (!trimmed) return;
 
-      const localResult = detectJargon(trimmed);
-      setResult(localResult);
-      setDetectedLaws(extractIndianLaws(trimmed));
-      setRefId(computeRefId(trimmed, targetMode));
-      setSelectedJargonTerm(localResult.matches[0]?.term ?? null);
-      setReviewConfirmed(false);
-      setDatesAddedToast(false);
-
+      setAnalysisError(null);
       setSimLoading(true);
+
+      let localResult: JargonDetectionResult | null = null;
+      let localLaws: DetectedLawReference[] = [];
+
+      try {
+        localResult = detectJargon(trimmed);
+        localLaws = extractIndianLaws(trimmed);
+        setResult(localResult);
+        setDetectedLaws(localLaws);
+        setRefId(computeRefId(trimmed, targetMode));
+        setSelectedJargonTerm(localResult.matches[0]?.term ?? null);
+        setReviewConfirmed(false);
+        setDatesAddedToast(false);
+        setLastUpdatedFlash(
+          `Updated · ${localResult.matches.length} term${localResult.matches.length === 1 ? "" : "s"} · ${localLaws.length} statute${localLaws.length === 1 ? "" : "s"}`,
+        );
+      } catch (err) {
+        setAnalysisError(
+          err instanceof Error
+            ? `Local analysis error: ${err.message}`
+            : "Could not analyze notice locally. Please try shorter text.",
+        );
+        setSimLoading(false);
+        return;
+      }
+
+      if (shouldScroll && typeof window !== "undefined") {
+        window.setTimeout(() => {
+          outputPanelRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }, 60);
+      }
+
+      // Call /api/simulate with a safe 8s timeout; local results are already displayed.
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 8000);
       try {
         const res = await fetch("/api/simulate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ input: trimmed, mode: targetMode }),
+          signal: controller.signal,
         });
         if (res.ok) {
           const data = (await res.json()) as { simulation?: SimulationOutline };
           if (data.simulation) {
             setSimulation(data.simulation);
           }
+        } else {
+          setSimulation(null);
+          setAnalysisError(
+            "Server outline service returned an error; showing verified local analysis.",
+          );
         }
       } catch {
         setSimulation(null);
+        setAnalysisError(
+          "Could not reach /api/simulate; showing verified zero-token local analysis.",
+        );
       } finally {
+        window.clearTimeout(timeoutId);
         setSimLoading(false);
       }
     },
@@ -218,7 +267,9 @@ export function ClearChamberApp({
 
   const handleAnalyzeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    void runAnalysis(input, mode);
+    const shouldScroll =
+      typeof window !== "undefined" && window.innerWidth < 1280;
+    void runAnalysis(input, mode, shouldScroll);
   };
 
   const handleLoadSample = (sample?: SampleNotice) => {
@@ -226,13 +277,17 @@ export function ClearChamberApp({
     setInput(chosen.text);
     setActiveView("reader");
     setMobileMenuOpen(false);
-    void runAnalysis(chosen.text, mode);
+    const shouldScroll =
+      typeof window !== "undefined" && window.innerWidth < 1280;
+    void runAnalysis(chosen.text, mode, shouldScroll);
   };
 
   const handleReset = () => {
     setInput("");
     setResult(null);
     setDetectedLaws([]);
+    setAnalysisError(null);
+    setLastUpdatedFlash(null);
     setRefId(mode === "b2b_firm" ? "CC-2026-FRM-DRAFT" : "CC-2026-CTZ-DRAFT");
     setSimulation(null);
     setSelectedJargonTerm(null);
@@ -843,17 +898,54 @@ export function ClearChamberApp({
 
                     <button
                       type="submit"
-                      disabled={!input.trim()}
+                      disabled={!input.trim() || simLoading}
                       className="inline-flex items-center gap-2 rounded-lg bg-[#0F172A] px-5 py-2.5 text-sm font-semibold text-[#FFFEF9] transition hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      <FileSearch className="h-4 w-4" aria-hidden="true" />
-                      Analyze Notice
+                      {simLoading ? (
+                        <Loader2
+                          className="h-4 w-4 animate-spin"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <FileSearch className="h-4 w-4" aria-hidden="true" />
+                      )}
+                      {simLoading ? "Analyzing..." : "Analyze Notice"}
                     </button>
                   </div>
+
+                  {lastUpdatedFlash ? (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#166534]/25 bg-[#166534]/5 px-3 py-2 text-[11px] font-medium text-[#166534]">
+                      <span>✓ {lastUpdatedFlash}</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          outputPanelRef.current?.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                          })
+                        }
+                        className="font-mono text-[10px] font-semibold underline underline-offset-2 xl:hidden"
+                      >
+                        View Brief ↓
+                      </button>
+                    </div>
+                  ) : null}
+
+                  {analysisError ? (
+                    <p
+                      role="alert"
+                      className="mt-2.5 rounded-lg border border-[#92400E]/35 bg-[#92400E]/5 px-3 py-2 text-[11px] text-[#92400E]"
+                    >
+                      {analysisError}
+                    </p>
+                  ) : null}
                 </form>
 
                 {/* Right Court Filing Output Sheet */}
-                <div className="print-brief-sheet legal-margin-sheet flex flex-col rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] py-6 pl-12 pr-6 shadow-[0_2px_16px_rgba(15,23,42,0.06)] xl:col-span-7">
+                <div
+                  ref={outputPanelRef}
+                  className="print-brief-sheet legal-margin-sheet scroll-mt-24 flex flex-col rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] py-6 pl-12 pr-6 shadow-[0_2px_16px_rgba(15,23,42,0.06)] xl:col-span-7"
+                >
                   {/* Print-Only Formal Crest Header */}
                   <div className="print-only-header legal-rule-bottom mb-4 hidden items-center justify-between pb-4">
                     <ClearChamberLogo size="md" />
