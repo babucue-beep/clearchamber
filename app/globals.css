@@ -97,6 +97,53 @@ body {
   background-color: var(--cc-accent-hover);
 }
 
+/* Launch Splash Star Twinkle & Metallic Rim-Light Sheen */
+@keyframes ccStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.cc-star-twinkle {
+  animation: ccStarTwinkle 2.1s ease-in-out infinite;
+}
+
+.cc-star-twinkle-delay-1 {
+  animation: ccStarTwinkle 2.1s ease-in-out 0.6s infinite;
+}
+
+.cc-star-twinkle-delay-2 {
+  animation: ccStarTwinkle 2.1s ease-in-out 1.2s infinite;
+}
+
+@keyframes ccRimSheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(180%) skewX(-22deg);
+  }
+}
+
+.cc-rim-sheen {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 208, 97, 0.0) 35%,
+    rgba(245, 208, 97, 0.28) 50%,
+    rgba(255, 254, 249, 0.18) 56%,
+    rgba(245, 208, 97, 0.0) 70%,
+    transparent 100%
+  );
+  animation: ccRimSheen 2.4s ease-in-out infinite;
+}
+
 /* Uniform vertical/horizontal button text calibration */
 @layer base {
   button {

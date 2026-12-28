@@ -4,6 +4,7 @@ import {
   Inter,
   JetBrains_Mono,
 } from "next/font/google";
+import { LaunchSplash } from "@/components/LaunchSplash";
 import "./globals.css";
 
 const cormorantGaramond = Cormorant_Garamond({
@@ -53,6 +54,7 @@ export default function RootLayout({
       className={`${cormorantGaramond.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-[#F2F0EB] font-sans text-[#0F172A] antialiased">
+        <LaunchSplash />
         {children}
       </body>
     </html>

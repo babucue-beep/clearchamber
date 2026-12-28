@@ -1157,14 +1157,17 @@ export function ClearChamberApp({
               aria-label="Choose your workspace"
               className="no-print cc-sheet-reset mb-6 rounded-xl border border-[#C9C4B8] bg-white p-5 shadow-sm sm:p-6"
             >
-              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#64748B]">
-                    Welcome to ClearChamber
-                  </p>
-                  <h2 className="mt-0.5 font-serif text-2xl font-bold text-[#0F172A]">
-                    Select your workspace to begin
-                  </h2>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <ClearChamberCrest className="h-16 w-16" />
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#64748B]">
+                      Welcome to ClearChamber
+                    </p>
+                    <h2 className="mt-0.5 font-serif text-2xl font-bold text-[#0F172A]">
+                      Select your workspace to begin
+                    </h2>
+                  </div>
                 </div>
                 <button
                   type="button"
