@@ -1261,6 +1261,9 @@ export function ClearChamberApp({
           {/* VIEW 1: NOTICE READER */}
           {activeView === "reader" ? (
             <div key={workspaceResetKey} className="cc-sheet-reset space-y-6">
+              {/* Firm Mode Only: Compact All-Codes Section Search directly above notice input */}
+              {isFirm ? <FirmAllCodesSearch /> : null}
+
               <div
                 className={
                   isFirm
@@ -1920,9 +1923,6 @@ export function ClearChamberApp({
                   ) : null}
                 </section>
               ) : null}
-
-              {/* Firm Mode Only: All-Codes Section Search */}
-              {isFirm ? <FirmAllCodesSearch /> : null}
             </div>
           ) : null}
 

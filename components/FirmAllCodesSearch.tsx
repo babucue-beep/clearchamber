@@ -11,10 +11,14 @@ import {
 export function FirmAllCodesSearch() {
   const [query, setQuery] = React.useState("");
   const [family, setFamily] = React.useState<"ALL" | AllCodesFamily>("ALL");
+  const [browseAll, setBrowseAll] = React.useState(false);
+
+  const hasActiveFilter = query.trim().length > 0 || family !== "ALL";
+  const showResults = hasActiveFilter || browseAll;
 
   const results = React.useMemo(
-    () => searchAllCodes(query, family),
-    [query, family],
+    () => (showResults ? searchAllCodes(query, family) : []),
+    [query, family, showResults],
   );
 
   return (
@@ -34,9 +38,32 @@ export function FirmAllCodesSearch() {
               All-Codes Section Search
             </h2>
           </div>
-          <span className="shrink-0 rounded-sm border border-[#B48A3E]/55 bg-[#B48A3E]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7C5B1D]">
-            {results.length} {results.length === 1 ? "result" : "results"}
-          </span>
+          <div className="flex shrink-0 items-center gap-2">
+            {showResults ? (
+              <span className="rounded-sm border border-[#B48A3E]/55 bg-[#B48A3E]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7C5B1D]">
+                {results.length} {results.length === 1 ? "result" : "results"}
+              </span>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => {
+                if (hasActiveFilter) {
+                  setQuery("");
+                  setFamily("ALL");
+                  setBrowseAll(false);
+                } else {
+                  setBrowseAll((prev) => !prev);
+                }
+              }}
+              className="inline-flex min-h-[32px] items-center justify-center whitespace-nowrap rounded-sm border border-[#B4BCC7] bg-[#F5F3EC] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0F172A] transition hover:border-[#0F172A]"
+            >
+              {hasActiveFilter
+                ? "Clear"
+                : browseAll
+                  ? "Collapse"
+                  : "Browse All"}
+            </button>
+          </div>
         </div>
         <div className="mt-2 h-px w-full bg-[#B48A3E]/60" aria-hidden="true" />
       </div>
@@ -74,8 +101,15 @@ export function FirmAllCodesSearch() {
         })}
       </div>
 
-      {/* Results */}
-      {results.length === 0 ? (
+      {/* Results (Collapsed when empty on mobile so notice box stays high) */}
+      {!showResults ? (
+        <p className="mt-2.5 text-[11px] text-[#64748B]">
+          Type a section (e.g., <span className="font-mono font-semibold text-[#0F172A]">420</span>,{" "}
+          <span className="font-mono font-semibold text-[#0F172A]">482</span>,{" "}
+          <span className="font-mono font-semibold text-[#0F172A]">07R11</span> /{" "}
+          <span className="font-mono font-semibold text-[#0F172A]">O7R11</span>) or tap a chip above to expand matching cards.
+        </p>
+      ) : results.length === 0 ? (
         <div className="mt-4 rounded-sm border border-[#CFD6DF] bg-[#F5F3EC] px-4 py-7 text-center">
           <p className="text-sm font-semibold text-[#0F172A]">
             No matching section found — try 420, 482, 138, 226, or &apos;bail&apos;.
@@ -166,11 +200,13 @@ export function FirmAllCodesSearch() {
         </div>
       )}
 
-      <p className="mt-4 border-t border-[#CFD6DF] pt-3 text-[10.5px] leading-relaxed text-[#64748B]">
-        Synopses are concise statutory/practice summaries only—no verbatim Bare
-        Act text or unverified citations are generated. Always verify official
-        text on India Code and current precedent on Indian Kanoon before filing.
-      </p>
+      {showResults ? (
+        <p className="mt-4 border-t border-[#CFD6DF] pt-3 text-[10.5px] leading-relaxed text-[#64748B]">
+          Synopses are concise statutory/practice summaries only—no verbatim Bare
+          Act text or unverified citations are generated. Always verify official
+          text on India Code and current precedent on Indian Kanoon before filing.
+        </p>
+      ) : null}
     </section>
   );
 }
