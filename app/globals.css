@@ -6,6 +6,12 @@
   --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 :root {
   --cc-canvas: #f2f0eb;
   --cc-paper: #fffef9;
@@ -24,6 +30,19 @@ html,
 body {
   background-color: var(--cc-canvas);
   color: var(--cc-navy);
+  max-width: 100%;
+  overflow-x: clip;
+  overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Safe-area insets for Android notches, cutouts, and gesture bars */
+.cc-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.cc-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* Authentic court-filing double-line rules */
@@ -61,6 +80,19 @@ body {
     rgba(153, 27, 27, 0.14) 2.22rem,
     transparent 2.22rem
   );
+}
+
+@media (max-width: 640px) {
+  .legal-margin-sheet {
+    background-image: linear-gradient(
+      to right,
+      transparent 0,
+      transparent 1.15rem,
+      rgba(153, 27, 27, 0.14) 1.15rem,
+      rgba(153, 27, 27, 0.14) 1.22rem,
+      transparent 1.22rem
+    );
+  }
 }
 
 /* Slight tactile ink grain on rubber stamps */

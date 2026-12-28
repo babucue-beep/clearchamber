@@ -99,7 +99,7 @@ export function LanguagePicker({
         <div
           role="dialog"
           aria-label="Court Language Registry"
-          className="absolute right-0 top-full z-50 mt-2 w-[310px] overflow-hidden rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] shadow-[0_12px_36px_rgba(15,23,42,0.14)] sm:w-[340px]"
+          className="absolute right-0 top-full z-50 mt-2 w-[min(320px,calc(100vw-24px))] overflow-hidden rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] shadow-[0_12px_36px_rgba(15,23,42,0.14)] sm:w-[340px]"
         >
           <div className="border-b border-[#E2DFD7] bg-[#F8F6F0] p-2.5">
             <p className="mb-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#64748B]">

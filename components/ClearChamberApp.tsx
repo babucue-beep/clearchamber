@@ -788,12 +788,12 @@ export function ClearChamberApp({
         : "CITIZEN PREP ONLY";
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F2F0EB] text-[#0F172A]">
+    <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-[#F2F0EB] text-[#0F172A]">
       {/* Top Registry Bar */}
-      <header className="relative z-20 border-b border-[#D8D3C8] bg-[#FFFEF9]">
-        <div className="flex h-[70px] items-center justify-between gap-3 px-4 sm:px-6">
+      <header className="cc-safe-top relative z-20 w-full border-b border-[#D8D3C8] bg-[#FFFEF9]">
+        <div className="flex h-[68px] items-center justify-between gap-2 px-3 sm:h-[70px] sm:gap-3 sm:px-6">
           {/* Left: Sidebar Toggle + Bespoke Crest Logo */}
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen((prev) => !prev)}
@@ -1023,7 +1023,7 @@ export function ClearChamberApp({
         </aside>
 
         {/* Main Archival Canvas */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
           {/* View Title Header + Live Stamps */}
           <div className="no-print mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -1124,7 +1124,7 @@ export function ClearChamberApp({
                 {/* Left Input Filing Card */}
                 <form
                   onSubmit={handleAnalyzeSubmit}
-                  className="no-print flex flex-col rounded-xl border border-[#D8D3C8] bg-[#FFFEF9] p-6 shadow-[0_2px_12px_rgba(15,23,42,0.05)] xl:col-span-5"
+                  className="no-print flex min-w-0 flex-col rounded-xl border border-[#D8D3C8] bg-[#FFFEF9] p-4 shadow-[0_2px_12px_rgba(15,23,42,0.05)] sm:p-6 xl:col-span-5"
                 >
                   <div className="legal-rule-bottom flex items-baseline justify-between gap-2 pb-3">
                     <label
@@ -1220,7 +1220,7 @@ export function ClearChamberApp({
                 {/* Right Court Filing Output Sheet */}
                 <div
                   ref={outputPanelRef}
-                  className="print-brief-sheet legal-margin-sheet scroll-mt-4 flex flex-col rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] py-6 pl-12 pr-6 shadow-[0_2px_16px_rgba(15,23,42,0.06)] xl:col-span-7"
+                  className="print-brief-sheet legal-margin-sheet scroll-mt-4 flex min-w-0 flex-col rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] py-5 pl-7 pr-4 shadow-[0_2px_16px_rgba(15,23,42,0.06)] sm:py-6 sm:pl-12 sm:pr-6 xl:col-span-7"
                 >
                   {/* Print-Only Formal Crest Header */}
                   <div className="print-only-header legal-rule-bottom mb-4 hidden items-center justify-between pb-4">
@@ -2298,7 +2298,7 @@ export function ClearChamberApp({
                   </div>
 
                   {/* Formal A4 Filing Brief Preview */}
-                  <article className="print-brief-sheet legal-margin-sheet rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] py-8 pl-14 pr-8 shadow-md">
+                  <article className="print-brief-sheet legal-margin-sheet min-w-0 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] py-6 pl-7 pr-4 shadow-md sm:py-8 sm:pl-14 sm:pr-8">
                     <div className="legal-rule-bottom flex flex-wrap items-center justify-between gap-4 pb-5">
                       <ClearChamberLogo
                         size="lg"
@@ -2522,7 +2522,7 @@ export function ClearChamberApp({
       ) : null}
 
       {/* Clear Legal Disclaimer Footer */}
-      <footer className="mt-auto border-t border-[#D8D3C8] bg-[#FFFEF9]">
+      <footer className="cc-safe-bottom mt-auto w-full border-t border-[#D8D3C8] bg-[#FFFEF9]">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-[#64748B] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p className="max-w-4xl leading-relaxed">
             <strong className="font-semibold text-[#0F172A]">

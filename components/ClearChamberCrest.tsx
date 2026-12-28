@@ -115,15 +115,15 @@ export function ClearChamberLogo({
         : "text-[21px]";
 
   return (
-    <span className="inline-flex items-center gap-3 leading-none">
+    <span className="inline-flex min-w-0 items-center gap-2 leading-none sm:gap-3">
       <ClearChamberCrest className={crestClass} />
-      <span className="flex flex-col">
+      <span className="flex min-w-0 flex-col">
         <span
-          className={`font-serif font-bold tracking-[0.01em] text-[#0F172A] ${titleClass}`}
+          className={`truncate font-serif font-bold tracking-[0.01em] text-[#0F172A] ${titleClass}`}
         >
           ClearChamber
         </span>
-        <span className="mt-1 font-mono text-[9.5px] font-medium uppercase tracking-[0.22em] text-[#64748B]">
+        <span className="mt-1 truncate font-mono text-[8.5px] font-medium uppercase tracking-[0.16em] text-[#64748B] sm:text-[9.5px] sm:tracking-[0.22em]">
           {subtitle}
         </span>
       </span>
