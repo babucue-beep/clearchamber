@@ -165,6 +165,16 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Visually hide horizontal scrollbars while keeping swipe scrolling */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Authentic court-filing double-line rules */
 .legal-rule-top {
   border-top: 3px double rgba(15, 23, 42, 0.72);

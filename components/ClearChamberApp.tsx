@@ -203,7 +203,10 @@ export function ClearChamberApp({
   const [input, setInput] = React.useState("");
   const [result, setResult] = React.useState<JargonDetectionResult | null>(null);
   const [detectedLaws, setDetectedLaws] = React.useState<DetectedLawReference[]>([]);
-  const [refId, setRefId] = React.useState<string>("CC-2026-CTZ-DRAFT");
+  const [refId, setRefId] = React.useState<string>(
+    initialMode === "b2b_firm" ? "CC-2026-FRM-DRAFT" : "CC-2026-CTZ-DRAFT",
+  );
+  const [firmRegistryTab, setFirmRegistryTab] = React.useState<"codes" | "council">("codes");
   const [simulation, setSimulation] = React.useState<SimulationOutline | null>(null);
   const [simLoading, setSimLoading] = React.useState(false);
   const [analysisError, setAnalysisError] = React.useState<string | null>(null);
@@ -228,6 +231,9 @@ export function ClearChamberApp({
       const savedMode = window.localStorage.getItem(MODE_STORAGE_KEY);
       if (savedMode === "b2c_citizen" || savedMode === "b2b_firm") {
         setMode(savedMode);
+        setRefId(
+          savedMode === "b2b_firm" ? "CC-2026-FRM-DRAFT" : "CC-2026-CTZ-DRAFT",
+        );
         setShowOnboarding(false);
       } else {
         setShowOnboarding(true);
@@ -1262,8 +1268,40 @@ export function ClearChamberApp({
           {/* VIEW 1: NOTICE READER */}
           {activeView === "reader" ? (
             <div key={workspaceResetKey} className="cc-sheet-reset space-y-6">
-              {/* Firm Mode Only: Compact All-Codes Section Search directly above notice input */}
-              {isFirm ? <FirmAllCodesSearch /> : null}
+              {/* Firm Mode Only: Tabbed Registry Panel (Codes | Bar Council) directly above notice input */}
+              {isFirm ? (
+                <div className="no-print space-y-2.5">
+                  <div className="flex items-center gap-1.5 rounded-sm border border-[#B4BCC7] bg-[#F5F3EC] p-1 w-fit">
+                    <button
+                      type="button"
+                      onClick={() => setFirmRegistryTab("codes")}
+                      className={`inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-sm px-3.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider leading-none transition ${
+                        firmRegistryTab === "codes"
+                          ? "bg-[#0F172A] text-[#FFFEF9] ring-1 ring-[#B48A3E]/60"
+                          : "text-[#475569] hover:text-[#0F172A]"
+                      }`}
+                    >
+                      Codes
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFirmRegistryTab("council")}
+                      className={`inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-sm px-3.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider leading-none transition ${
+                        firmRegistryTab === "council"
+                          ? "bg-[#0F172A] text-[#FFFEF9] ring-1 ring-[#B48A3E]/60"
+                          : "text-[#475569] hover:text-[#0F172A]"
+                      }`}
+                    >
+                      Bar Council
+                    </button>
+                  </div>
+                  {firmRegistryTab === "codes" ? (
+                    <FirmAllCodesSearch />
+                  ) : (
+                    <FirmBarCouncilDirectory />
+                  )}
+                </div>
+              ) : null}
 
               <div
                 className={
@@ -1924,9 +1962,6 @@ export function ClearChamberApp({
                   ) : null}
                 </section>
               ) : null}
-
-              {/* Firm Mode Only: Bar Council & Committee Registry */}
-              {isFirm ? <FirmBarCouncilDirectory /> : null}
             </div>
           ) : null}
 

@@ -81,7 +81,7 @@ export function FirmAllCodesSearch() {
       </div>
 
       {/* Single-Line Filter Chips */}
-      <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
+      <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1">
         {ALL_CODES_FILTERS.map((fam) => {
           const active = family === fam;
           return (

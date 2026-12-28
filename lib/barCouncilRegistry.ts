@@ -53,7 +53,7 @@ export const BAR_COUNCILS: BarCouncil[] = [
     name: "Bar Council of Tamil Nadu & Puducherry",
     shortName: "TN & Puducherry",
     jurisdiction: "Tamil Nadu & Union Territory of Puducherry",
-    officialUrl: "https://www.bctnp.org",
+    officialUrl: "https://www.bctnpy.org/info/members",
     lastUpdated: REGISTRY_UPDATED,
   },
 ];
@@ -66,7 +66,7 @@ export const BAR_COMMITTEES: BarCommittee[] = [
     name: "Executive Committee",
     mandate:
       "Oversees administrative affairs, budgeting, staffing, and implementation of Council resolutions under the Advocates Act, 1961.",
-    officialUrl: "https://www.barcouncilofindia.org",
+    officialUrl: "https://www.barcouncilofindia.org/info/committees",
     lastUpdated: REGISTRY_UPDATED,
   },
   {
@@ -75,7 +75,7 @@ export const BAR_COMMITTEES: BarCommittee[] = [
     name: "Disciplinary Committee",
     mandate:
       "Adjudicates appeals and original proceedings concerning professional misconduct under Sections 35–38 of the Advocates Act, 1961.",
-    officialUrl: "https://www.barcouncilofindia.org",
+    officialUrl: "https://www.barcouncilofindia.org/info/committees",
     lastUpdated: REGISTRY_UPDATED,
   },
   {
@@ -84,7 +84,7 @@ export const BAR_COMMITTEES: BarCommittee[] = [
     name: "Enrolment Committee",
     mandate:
       "Reviews statutory eligibility standards, transfers across State Bar Councils, and recognition of law degrees.",
-    officialUrl: "https://www.barcouncilofindia.org",
+    officialUrl: "https://www.barcouncilofindia.org/info/committees",
     lastUpdated: REGISTRY_UPDATED,
   },
   {
@@ -93,7 +93,7 @@ export const BAR_COMMITTEES: BarCommittee[] = [
     name: "Legal Aid Committee",
     mandate:
       "Coordinates legal aid policies and institutional welfare initiatives for indigent litigants and advocates.",
-    officialUrl: "https://www.barcouncilofindia.org",
+    officialUrl: "https://www.barcouncilofindia.org/info/committees",
     lastUpdated: REGISTRY_UPDATED,
   },
 
@@ -104,7 +104,7 @@ export const BAR_COMMITTEES: BarCommittee[] = [
     name: "Executive Committee",
     mandate:
       "Manages day-to-day administration, official circulars, and statutory affairs for advocates enrolled in Tamil Nadu & Puducherry.",
-    officialUrl: "https://www.bctnp.org",
+    officialUrl: "https://www.bctnpy.org/info/members",
     lastUpdated: REGISTRY_UPDATED,
   },
   {
@@ -113,7 +113,7 @@ export const BAR_COMMITTEES: BarCommittee[] = [
     name: "Disciplinary Committee",
     mandate:
       "Hears referred complaints and conducts inquiries relating to professional conduct under Section 35 of the Advocates Act, 1961.",
-    officialUrl: "https://www.bctnp.org",
+    officialUrl: "https://www.bctnpy.org/info/members",
     lastUpdated: REGISTRY_UPDATED,
   },
   {
@@ -122,7 +122,7 @@ export const BAR_COMMITTEES: BarCommittee[] = [
     name: "Enrolment Committee",
     mandate:
       "Processes advocate enrolment applications, document verification, and issuance of Certificates of Practice.",
-    officialUrl: "https://www.bctnp.org",
+    officialUrl: "https://www.bctnpy.org/info/members",
     lastUpdated: REGISTRY_UPDATED,
   },
   {
@@ -131,7 +131,7 @@ export const BAR_COMMITTEES: BarCommittee[] = [
     name: "Legal Aid Committee",
     mandate:
       "Supports legal awareness programs, welfare fund administration, and access-to-justice coordination across the State.",
-    officialUrl: "https://www.bctnp.org",
+    officialUrl: "https://www.bctnpy.org/info/members",
     lastUpdated: REGISTRY_UPDATED,
   },
 ];
@@ -190,35 +190,35 @@ export const BAR_MEMBERS: BarMember[] = [
     lastUpdated: REGISTRY_UPDATED,
   },
 
-  // BCTNP Office Bearers (verification placeholders)
+  // BCTNP Office Bearers
   {
     id: "bctnp-ob-chair",
     councilId: "bctnp",
-    name: "Verify current Chairman roster",
-    designation: "Chairman · Bar Council of TN & Puducherry",
-    courtOrBar: "High Court Campus, Chennai",
+    name: "Thiru K. Kathiravan",
+    designation: "Chairman, Bar Council of Tamil Nadu & Puducherry",
+    courtOrBar: "Bar Council Buildings, High Court Campus, Chennai",
     roleCategory: "office-bearer",
-    sourceUrl: "https://www.bctnp.org",
+    sourceUrl: "https://www.bctnpy.org/info/members",
     lastUpdated: REGISTRY_UPDATED,
   },
   {
     id: "bctnp-ob-vice",
     councilId: "bctnp",
-    name: "Verify current Vice-Chairman roster",
-    designation: "Vice-Chairman · Bar Council of TN & Puducherry",
-    courtOrBar: "High Court Campus, Chennai",
+    name: "Thiru E. Balamurugan",
+    designation: "Vice Chairman, Bar Council of Tamil Nadu & Puducherry",
+    courtOrBar: "Bar Council Buildings, High Court Campus, Chennai",
     roleCategory: "office-bearer",
-    sourceUrl: "https://www.bctnp.org",
+    sourceUrl: "https://www.bctnpy.org/info/members",
     lastUpdated: REGISTRY_UPDATED,
   },
   {
-    id: "bctnp-ob-sec",
+    id: "bctnp-ob-bci",
     councilId: "bctnp",
-    name: "Verify Secretary / Registry Office",
-    designation: "Secretary · Official Registry",
-    courtOrBar: "High Court Campus, Chennai",
+    name: "Thiru P. S. Amalraj",
+    designation: "BCI Member, Bar Council of Tamil Nadu & Puducherry",
+    courtOrBar: "Bar Council of India / High Court Campus, Chennai",
     roleCategory: "office-bearer",
-    sourceUrl: "https://www.bctnp.org",
+    sourceUrl: "https://www.bctnpy.org/info/members",
     lastUpdated: REGISTRY_UPDATED,
   },
   // BCTNP Directory / Lists
@@ -230,7 +230,7 @@ export const BAR_MEMBERS: BarMember[] = [
     enrolmentNo: "MS/XXXX/YYYY (Verify on portal)",
     courtOrBar: "Tamil Nadu & Puducherry State Roll",
     roleCategory: "directory",
-    sourceUrl: "https://www.bctnp.org",
+    sourceUrl: "https://www.bctnpy.org/info/members",
     lastUpdated: REGISTRY_UPDATED,
   },
   {
@@ -240,7 +240,7 @@ export const BAR_MEMBERS: BarMember[] = [
     designation: "Institutional Bulletins Archive",
     courtOrBar: "High Court Campus, Chennai",
     roleCategory: "directory",
-    sourceUrl: "https://www.bctnp.org",
+    sourceUrl: "https://www.bctnpy.org/info/members",
     lastUpdated: REGISTRY_UPDATED,
   },
 ];

@@ -11,7 +11,7 @@ import {
 type RegistryTab = "office-bearers" | "committees" | "directory";
 
 export function FirmBarCouncilDirectory() {
-  const [councilId, setCouncilId] = React.useState<string>("bci");
+  const [councilId, setCouncilId] = React.useState<string>("bctnp");
   const [activeTab, setActiveTab] = React.useState<RegistryTab>("office-bearers");
   const [query, setQuery] = React.useState("");
 
@@ -103,7 +103,7 @@ export function FirmBarCouncilDirectory() {
       </div>
 
       {/* Sub-Tabs */}
-      <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
+      <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1">
         {(
           [
             { id: "office-bearers", label: "Office Bearers" },
