@@ -62,6 +62,7 @@ import {
   type CourtJurisdiction,
 } from "@/lib/chamberDirectory";
 import { LanguagePicker } from "@/components/LanguagePicker";
+import { FirmAllCodesSearch } from "@/components/FirmAllCodesSearch";
 import {
   ClearChamberCrest,
   ClearChamberLogo,
@@ -1919,6 +1920,9 @@ export function ClearChamberApp({
                   ) : null}
                 </section>
               ) : null}
+
+              {/* Firm Mode Only: All-Codes Section Search */}
+              {isFirm ? <FirmAllCodesSearch /> : null}
             </div>
           ) : null}
 
