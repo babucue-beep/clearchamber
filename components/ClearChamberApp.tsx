@@ -5,6 +5,7 @@ import {
   AlertCircle,
   BookOpen,
   Briefcase,
+  Building2,
   CalendarClock,
   Check,
   CheckCircle2,
@@ -17,9 +18,11 @@ import {
   Info,
   Languages,
   Loader2,
+  Mail,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Phone,
   Plus,
   Printer,
   RotateCcw,
@@ -49,6 +52,15 @@ import {
   getUiLabels,
   type CourtLanguage,
 } from "@/lib/indianLanguages";
+import {
+  BCI_RULE_36_NOTICE,
+  CHAMBER_DIRECTORY,
+  COURT_JURISDICTIONS,
+  PRACTICE_AREA_FILTERS,
+  detectCourtFromText,
+  type ChamberEntry,
+  type CourtJurisdiction,
+} from "@/lib/chamberDirectory";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import {
   ClearChamberCrest,
@@ -59,7 +71,7 @@ import {
   useRegistryTimestamp,
 } from "@/components/RubberStamp";
 
-type ViewId = "reader" | "samples" | "checklist" | "laws" | "export";
+type ViewId = "reader" | "samples" | "checklist" | "laws" | "partners" | "export";
 
 interface SampleNotice {
   id: string;
@@ -226,6 +238,14 @@ export function ClearChamberApp({
   const [lawFamilyFilter, setLawFamilyFilter] = React.useState<
     "ALL" | "BNS / IPC" | "BNSS / CrPC" | "BSA / IEA"
   >("ALL");
+
+  const [courtFilter, setCourtFilter] = React.useState<CourtJurisdiction | "ALL">("ALL");
+  const [practiceFilter, setPracticeFilter] = React.useState<string>("ALL");
+  const [inquiryChamber, setInquiryChamber] = React.useState<ChamberEntry | null>(null);
+  const [inquiryName, setInquiryName] = React.useState("");
+  const [inquiryContact, setInquiryContact] = React.useState("");
+  const [inquiryNote, setInquiryNote] = React.useState("");
+  const [copiedInquiry, setCopiedInquiry] = React.useState(false);
 
   const [selectedJargonTerm, setSelectedJargonTerm] = React.useState<string | null>(null);
   const [flaggedForReview, setFlaggedForReview] = React.useState(false);
@@ -612,6 +632,53 @@ export function ClearChamberApp({
     }
   };
 
+  const handleOpenCounselForCourt = () => {
+    const detected = detectCourtFromText(input);
+    setCourtFilter(detected);
+    setPracticeFilter("ALL");
+    setActiveView("partners");
+    setMobileMenuOpen(false);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleOpenInquiryModal = (chamber: ChamberEntry) => {
+    setInquiryChamber(chamber);
+    setCopiedInquiry(false);
+    setInquiryNote(
+      `I have prepared a notice summary (Docket Ref: ${refId}) concerning a matter before the ${chamber.court}. Please share your availability and private fee/engagement terms directly.`,
+    );
+  };
+
+  const buildInquiryBody = (chamber: ChamberEntry) => {
+    return [
+      `To: ${chamber.name}`,
+      `Jurisdiction: ${chamber.court}`,
+      `ClearChamber Notice Docket Ref: ${refId}`,
+      "",
+      `Dear Counsel,`,
+      "",
+      inquiryNote.trim() ||
+        `I am seeking legal representation regarding a notice before ${chamber.court} and would like to request your availability and private fee/engagement terms.`,
+      "",
+      `Sender Name: ${inquiryName.trim() || "(Please add your name)"}`,
+      `Callback / Email: ${inquiryContact.trim() || "(Please add your phone or email)"}`,
+      "",
+      "Note: Sent directly by the citizen as a user-initiated inquiry via ClearChamber's factual BCI Rule 36 directory. ClearChamber charges no referral fees or fee-sharing.",
+    ].join("\n");
+  };
+
+  const handleCopyInquiry = async (chamber: ChamberEntry) => {
+    try {
+      await navigator.clipboard.writeText(buildInquiryBody(chamber));
+      setCopiedInquiry(true);
+      window.setTimeout(() => setCopiedInquiry(false), 2000);
+    } catch {
+      setCopiedInquiry(false);
+    }
+  };
+
   const navItems: Array<{
     id: ViewId | "firm-toggle";
     label: string;
@@ -660,6 +727,17 @@ export function ClearChamberApp({
       active: activeView === "laws",
       onClick: () => {
         setActiveView("laws");
+        setMobileMenuOpen(false);
+      },
+    },
+    {
+      id: "partners",
+      label: "Partner Firms",
+      icon: Building2,
+      badge: `${CHAMBER_DIRECTORY.length}`,
+      active: activeView === "partners",
+      onClick: () => {
+        setActiveView("partners");
         setMobileMenuOpen(false);
       },
     },
@@ -969,7 +1047,9 @@ export function ClearChamberApp({
                       ? "Next-Date Action Checklist"
                       : activeView === "laws"
                         ? "Law Reference & Crosswalk"
-                        : "Review-Gated Brief & Export"}
+                        : activeView === "partners"
+                          ? "Partner Firms Directory"
+                          : "Review-Gated Brief & Export"}
               </h1>
             </div>
 
@@ -1571,6 +1651,17 @@ export function ClearChamberApp({
                       : "Flag for Advocate Review"}
                   </button>
 
+                  {!isFirm ? (
+                    <button
+                      type="button"
+                      onClick={handleOpenCounselForCourt}
+                      className="inline-flex items-center gap-2 rounded-lg border border-[#1E3A5F]/45 bg-[#FFFEF9] px-3.5 py-2 text-xs font-semibold text-[#1E3A5F] transition hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
+                    >
+                      <Building2 className="h-3.5 w-3.5" />
+                      Find Counsel for This Court
+                    </button>
+                  ) : null}
+
                   <button
                     type="button"
                     onClick={() => setActiveView("export")}
@@ -1963,7 +2054,170 @@ export function ClearChamberApp({
             </div>
           ) : null}
 
-          {/* VIEW 5: REVIEW-GATED EXPORT / FORMAL A4 BRIEF */}
+          {/* VIEW 5: PARTNER FIRMS (BCI RULE 36 FACTUAL DIRECTORY) */}
+          {activeView === "partners" ? (
+            <div className="space-y-6">
+              {/* BCI Rule 36 Compliance Notice */}
+              <div className="legal-rule-top rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-5 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="max-w-4xl">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1E3A5F]">
+                      Bar Council of India Rule 36 · Factual Directory
+                    </p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#334155]">
+                      {BCI_RULE_36_NOTICE}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded border border-[#D8D3C8] bg-[#F8F6F0] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
+                    Sorted A–Z
+                  </span>
+                </div>
+              </div>
+
+              {/* Court & Practice Area Filters */}
+              <div className="rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-5 shadow-sm">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
+                  <div className="md:col-span-5">
+                    <label
+                      htmlFor="cc-court-filter"
+                      className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]"
+                    >
+                      Court / Jurisdiction
+                    </label>
+                    <select
+                      id="cc-court-filter"
+                      value={courtFilter}
+                      onChange={(e) =>
+                        setCourtFilter(
+                          e.target.value as CourtJurisdiction | "ALL",
+                        )
+                      }
+                      className="mt-1.5 w-full rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+                    >
+                      <option value="ALL">All Courts &amp; Jurisdictions</option>
+                      {COURT_JURISDICTIONS.map((court) => (
+                        <option key={court} value={court}>
+                          {court}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="md:col-span-7">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">
+                      Practice Area
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {PRACTICE_AREA_FILTERS.map((area) => (
+                        <button
+                          key={area}
+                          type="button"
+                          onClick={() => setPracticeFilter(area)}
+                          className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-semibold transition ${
+                            practiceFilter === area
+                              ? "border-[#0F172A] bg-[#0F172A] text-[#FFFEF9]"
+                              : "border-[#D8D3C8] bg-[#F8F6F0] text-[#475569] hover:border-[#0F172A]"
+                          }`}
+                        >
+                          {area === "ALL" ? "All Areas" : area}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Alphabetical Factual Chamber Cards */}
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                {CHAMBER_DIRECTORY.filter((chamber) => {
+                  if (courtFilter !== "ALL" && chamber.court !== courtFilter) {
+                    return false;
+                  }
+                  if (
+                    practiceFilter !== "ALL" &&
+                    !chamber.practiceAreas.includes(practiceFilter)
+                  ) {
+                    return false;
+                  }
+                  return true;
+                }).map((chamber) => (
+                  <article
+                    key={chamber.id}
+                    className="legal-rule-top flex flex-col justify-between rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-6 shadow-sm"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E2DFD7] pb-3">
+                        <div>
+                          <h2 className="font-serif text-xl font-bold text-[#0F172A]">
+                            {chamber.name}
+                          </h2>
+                          <p className="mt-0.5 text-xs font-medium text-[#1E3A5F]">
+                            {chamber.court} · {chamber.city}
+                          </p>
+                        </div>
+                        {chamber.clearChamberFirmPartner ? (
+                          <span className="shrink-0 rounded border border-[#B48A3E]/60 bg-[#B48A3E]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#7C5B1D]">
+                            ClearChamber Firm Mode
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <dl className="mt-4 space-y-2 text-xs">
+                        <div className="flex flex-wrap gap-x-2">
+                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                            Enrolment:
+                          </dt>
+                          <dd className="font-mono font-medium text-[#0F172A]">
+                            {chamber.enrolmentNo} · {chamber.barAssociation}
+                          </dd>
+                        </div>
+                        <div className="flex flex-wrap gap-x-2">
+                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                            Qualifications:
+                          </dt>
+                          <dd className="text-[#334155]">
+                            {chamber.qualifications}
+                          </dd>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                          {chamber.practiceAreas.map((area) => (
+                            <span
+                              key={area}
+                              className="rounded border border-[#D8D3C8] bg-[#F8F6F0] px-2 py-0.5 font-mono text-[10px] text-[#334155]"
+                            >
+                              {area}
+                            </span>
+                          ))}
+                        </div>
+                      </dl>
+
+                      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-[#E2DFD7] pt-3 font-mono text-[11px] text-[#475569]">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Mail className="h-3.5 w-3.5 text-[#1E3A5F]" />
+                          {chamber.contact.email}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Phone className="h-3.5 w-3.5 text-[#1E3A5F]" />
+                          {chamber.contact.phone}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenInquiryModal(chamber)}
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-2.5 text-xs font-semibold text-[#FFFEF9] transition hover:bg-[#1E293B]"
+                    >
+                      <Mail className="h-3.5 w-3.5 text-[#DFC17E]" />
+                      Request Engagement Terms
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {/* VIEW 6: REVIEW-GATED EXPORT / FORMAL A4 BRIEF */}
           {activeView === "export" ? (
             <div className="space-y-6">
               {!result ? (
@@ -2160,6 +2414,112 @@ export function ClearChamberApp({
           ) : null}
         </main>
       </div>
+
+      {/* Direct Engagement Terms Inquiry Modal (User-Initiated, Zero Fee-Splitting) */}
+      {inquiryChamber ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Request Engagement Terms"
+        >
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => setInquiryChamber(null)}
+            className="fixed inset-0 bg-[#0F172A]/40 backdrop-blur-[1px]"
+          />
+          <div className="legal-rule-top relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E2DFD7] pb-3">
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1E3A5F]">
+                  User-Initiated Inquiry · No Referral Fee
+                </p>
+                <h2 className="mt-1 font-serif text-2xl font-bold text-[#0F172A]">
+                  {inquiryChamber.name}
+                </h2>
+                <p className="text-xs text-[#64748B]">
+                  {inquiryChamber.court} · Ref: {refId}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInquiryChamber(null)}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#D8D3C8] text-[#475569] hover:border-[#0F172A]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3 text-xs">
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                  Your Name
+                </label>
+                <input
+                  type="text"
+                  value={inquiryName}
+                  onChange={(e) => setInquiryName(e.target.value)}
+                  placeholder="Enter your full name"
+                  className="mt-1 w-full rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                  Your Email or Phone
+                </label>
+                <input
+                  type="text"
+                  value={inquiryContact}
+                  onChange={(e) => setInquiryContact(e.target.value)}
+                  placeholder="e.g. name@example.com or +91 ..."
+                  className="mt-1 w-full rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                  Message to Chamber
+                </label>
+                <textarea
+                  rows={4}
+                  value={inquiryNote}
+                  onChange={(e) => setInquiryNote(e.target.value)}
+                  className="mt-1 w-full resize-none rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] p-3 text-sm leading-relaxed text-[#0F172A] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+                />
+              </div>
+              <p className="rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] p-2.5 text-[11px] leading-relaxed text-[#64748B]">
+                Fee and engagement terms are agreed privately between you and the
+                advocate. Sample chambers use placeholder `.example` addresses for
+                demo purposes.
+              </p>
+            </div>
+
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => void handleCopyInquiry(inquiryChamber)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] hover:border-[#0F172A]"
+              >
+                {copiedInquiry ? (
+                  <Check className="h-3.5 w-3.5 text-[#166534]" />
+                ) : (
+                  <ClipboardCopy className="h-3.5 w-3.5" />
+                )}
+                {copiedInquiry ? "Copied Draft" : "Copy Inquiry Email"}
+              </button>
+              <a
+                href={`mailto:${inquiryChamber.contact.email}?subject=${encodeURIComponent(
+                  `Engagement Terms Inquiry — ${inquiryChamber.court} (Ref: ${refId})`,
+                )}&body=${encodeURIComponent(buildInquiryBody(inquiryChamber))}`}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-[#FFFEF9] hover:bg-[#1E293B]"
+              >
+                <Mail className="h-3.5 w-3.5 text-[#DFC17E]" />
+                Open Email Draft
+              </a>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Clear Legal Disclaimer Footer */}
       <footer className="mt-auto border-t border-[#D8D3C8] bg-[#FFFEF9]">
