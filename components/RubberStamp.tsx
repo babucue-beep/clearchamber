@@ -82,37 +82,41 @@ export function RubberStamp({
   );
 }
 
+export function formatRegistryTimestampNow(): string {
+  const now = new Date();
+  const datePart = new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  })
+    .format(now)
+    .toUpperCase();
+  const timePart = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Kolkata",
+  }).format(now);
+  return `${datePart} · ${timePart} IST`;
+}
+
 /**
  * Formats the live current timestamp in authentic IST court-registry format.
  * Example: "28 DEC 2026 · 10:15 IST"
  */
-export function useRegistryTimestamp(): string {
+export function useRegistryTimestamp(): [string, () => void] {
   const [stamp, setStamp] = React.useState<string>("—");
 
-  React.useEffect(() => {
-    const formatNow = () => {
-      const now = new Date();
-      const datePart = new Intl.DateTimeFormat("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        timeZone: "Asia/Kolkata",
-      })
-        .format(now)
-        .toUpperCase();
-      const timePart = new Intl.DateTimeFormat("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-        timeZone: "Asia/Kolkata",
-      }).format(now);
-      setStamp(`${datePart} · ${timePart} IST`);
-    };
-
-    formatNow();
-    const timer = window.setInterval(formatNow, 30000);
-    return () => window.clearInterval(timer);
+  const refresh = React.useCallback(() => {
+    setStamp(formatRegistryTimestampNow());
   }, []);
 
-  return stamp;
+  React.useEffect(() => {
+    refresh();
+    const timer = window.setInterval(refresh, 30000);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+
+  return [stamp, refresh];
 }

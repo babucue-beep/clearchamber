@@ -139,6 +139,30 @@ const SAMPLE_NOTICES: SampleNotice[] = [
   },
 ];
 
+function generateFreshRefId(targetMode: ClearChamberMode): string {
+  const num = Math.floor(1000 + Math.random() * 9000);
+  return `CC-2026-${targetMode === "b2b_firm" ? "FRM" : "CTZ"}-${num}`;
+}
+
+function defaultChecklist(): ChecklistItem[] {
+  return [
+    {
+      id: "init-1",
+      label:
+        "Verify the notice reference number against official court records (eCourts).",
+      done: false,
+      source: "Default",
+    },
+    {
+      id: "init-2",
+      label:
+        "Gather payment receipts, prior emails, and signed acknowledgement copies.",
+      done: false,
+      source: "Default",
+    },
+  ];
+}
+
 function computeRefId(text: string, mode: ClearChamberMode): string {
   let hash = 0;
   for (let i = 0; i < text.length; i++) {
@@ -209,24 +233,22 @@ export function ClearChamberApp({
   const [copiedSummary, setCopiedSummary] = React.useState(false);
   const [datesAddedToast, setDatesAddedToast] = React.useState(false);
 
-  const registryTimestamp = useRegistryTimestamp();
+  const [registryTimestamp, refreshRegistryTimestamp] = useRegistryTimestamp();
+  const [workspaceResetKey, setWorkspaceResetKey] = React.useState(0);
+  const [modeToast, setModeToast] = React.useState<string | null>(null);
+  const modeToastTimerRef = React.useRef<number | null>(null);
 
-  const [checklist, setChecklist] = React.useState<ChecklistItem[]>([
-    {
-      id: "init-1",
-      label:
-        "Verify the notice reference number against official court records (eCourts).",
-      done: false,
-      source: "Default",
-    },
-    {
-      id: "init-2",
-      label:
-        "Gather payment receipts, prior emails, and signed acknowledgement copies.",
-      done: false,
-      source: "Default",
-    },
-  ]);
+  React.useEffect(() => {
+    return () => {
+      if (modeToastTimerRef.current) {
+        window.clearTimeout(modeToastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const [checklist, setChecklist] = React.useState<ChecklistItem[]>(() =>
+    defaultChecklist(),
+  );
   const [newTaskText, setNewTaskText] = React.useState("");
 
   const isFirm = mode === "b2b_firm";
@@ -350,11 +372,48 @@ export function ClearChamberApp({
   };
 
   const handleSwitchMode = (nextMode: ClearChamberMode) => {
+    if (nextMode === mode) {
+      setActiveView("reader");
+      return;
+    }
+
     setMode(nextMode);
-    if (result && input.trim()) {
-      void runAnalysis(input, nextMode);
-    } else {
-      setRefId(nextMode === "b2b_firm" ? "CC-2026-FRM-DRAFT" : "CC-2026-CTZ-DRAFT");
+    setActiveView("reader");
+    setInput("");
+    setResult(null);
+    setDetectedLaws([]);
+    setSimulation(null);
+    setSimLoading(false);
+    setSelectedJargonTerm(null);
+    setFlaggedForReview(false);
+    setReviewConfirmed(false);
+    setCopiedSummary(false);
+    setDatesAddedToast(false);
+    setTranslation(null);
+    setTranslating(false);
+    setCopiedTranslation(false);
+    setAnalysisError(null);
+    setLastUpdatedFlash(null);
+    setNewTaskText("");
+    setChecklist(defaultChecklist());
+    setRefId(generateFreshRefId(nextMode));
+    refreshRegistryTimestamp();
+    setWorkspaceResetKey((prev) => prev + 1);
+
+    const toastMsg =
+      nextMode === "b2b_firm"
+        ? "Switched to Firm Registry — Fresh workspace loaded"
+        : "Switched to Citizen Desk — Fresh workspace loaded";
+    setModeToast(toastMsg);
+    if (modeToastTimerRef.current) {
+      window.clearTimeout(modeToastTimerRef.current);
+    }
+    modeToastTimerRef.current = window.setTimeout(() => {
+      setModeToast(null);
+    }, 2400);
+
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -961,9 +1020,26 @@ export function ClearChamberApp({
             </span>
           </div>
 
+          {/* Mode Switch Confirmation Toast */}
+          {modeToast ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="no-print cc-sheet-reset mb-4 flex items-center justify-between gap-3 rounded-lg border border-[#0F172A]/20 bg-[#0F172A] px-4 py-2.5 text-xs font-medium text-[#FFFEF9] shadow-md"
+            >
+              <span className="flex items-center gap-2">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#DFC17E]" />
+                {modeToast}
+              </span>
+              <span className="font-mono text-[10px] text-[#DFC17E] whitespace-nowrap">
+                {refId}
+              </span>
+            </div>
+          ) : null}
+
           {/* VIEW 1: NOTICE READER */}
           {activeView === "reader" ? (
-            <div className="space-y-6">
+            <div key={workspaceResetKey} className="cc-sheet-reset space-y-6">
               <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
                 {/* Left Input Filing Card */}
                 <form
