@@ -1026,26 +1026,31 @@ export function ClearChamberApp({
                   type="button"
                   title={!sidebarOpen ? item.label : undefined}
                   onClick={item.onClick}
-                  className={`flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                  className={`flex items-center rounded-r-lg border-l-2 px-3 py-2.5 text-sm transition ${
                     sidebarOpen ? "justify-between" : "justify-center"
                   } ${
                     item.active
-                      ? "bg-[#0F172A] text-[#FFFEF9] shadow-sm"
-                      : "text-[#475569] hover:bg-[#F2F0EB] hover:text-[#0F172A]"
+                      ? "border-[#B48A3E] bg-[#F8FAFC] font-semibold text-[#0F172A]"
+                      : "border-transparent font-medium text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
                   }`}
                 >
                   <span className="flex items-center gap-3">
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${
+                        item.active ? "text-[#B48A3E]" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
                     {sidebarOpen ? <span>{item.label}</span> : null}
                   </span>
                   {sidebarOpen && item.badge ? (
                     <span
                       className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                         item.active
-                          ? "bg-[#B48A3E]/25 text-[#F3DFA9]"
+                          ? "bg-[#0F172A] text-[#DFC17E]"
                           : item.id === "firm-toggle" && isFirm
-                            ? "bg-[#1E3A5F] text-white"
-                            : "bg-[#F2F0EB] text-[#64748B]"
+                            ? "bg-[#0F172A]/10 text-[#0F172A]"
+                            : "bg-[#F1F5F9] text-[#64748B]"
                       }`}
                     >
                       {item.badge}
@@ -1087,7 +1092,7 @@ export function ClearChamberApp({
         </aside>
 
         {/* Main Archival Canvas */}
-        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-3 py-5 sm:px-6 sm:py-8 lg:px-8">
+        <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 sm:px-6">
           {/* View Title Header + Live Stamps */}
           <div className="no-print mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -1271,61 +1276,38 @@ export function ClearChamberApp({
           {/* VIEW 1: NOTICE READER */}
           {activeView === "reader" ? (
             <div key={workspaceResetKey} className="cc-sheet-reset space-y-6">
-              {isFirm ? (
-                /* Firm Mode Command Desk: Left = Codes | Bar Council Registry, Right = Notice Input & Triage Brief */
-                <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
-                  {/* Left Column: Codes | Bar Council Tabbed Registry */}
-                  <div className="no-print min-w-0 space-y-2.5">
-                    <div className="flex w-fit items-center gap-1.5 rounded-sm border border-[#CBD5E1] bg-[#FFFFFF] p-1">
-                      <button
-                        type="button"
-                        onClick={() => setFirmRegistryTab("codes")}
-                        className={`inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-sm px-3.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider leading-none transition ${
-                          firmRegistryTab === "codes"
-                            ? "bg-[#0F172A] text-white ring-1 ring-[#B48A3E]/60"
-                            : "text-[#475569] hover:text-[#0F172A]"
-                        }`}
-                      >
-                        Codes
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFirmRegistryTab("council")}
-                        className={`inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-sm px-3.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider leading-none transition ${
-                          firmRegistryTab === "council"
-                            ? "bg-[#0F172A] text-white ring-1 ring-[#B48A3E]/60"
-                            : "text-[#475569] hover:text-[#0F172A]"
-                        }`}
-                      >
-                        Bar Council
-                      </button>
-                    </div>
-                    {firmRegistryTab === "codes" ? (
-                      <FirmAllCodesSearch />
-                    ) : (
-                      <FirmBarCouncilDirectory />
-                    )}
-                  </div>
-
-                  {/* Right Column: Source Notice Text (Triage Desk) */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+                {/* PRIMARY LEFT COLUMN (Input → Output in one cohesive visual flow) */}
+                <div className="min-w-0 space-y-6">
                   <form
                     onSubmit={handleAnalyzeSubmit}
-                    className="no-print flex min-w-0 flex-col rounded-sm border border-[#CBD5E1] bg-[#FFFFFF] p-4 sm:p-5"
+                    className="no-print flex min-w-0 flex-col rounded-xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.06)]"
                   >
-                    <div className="legal-rule-bottom flex items-baseline justify-between gap-2 pb-3">
+                    {!isFirm ? (
+                      <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-slate-200/80 pb-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                        <span className="text-[#0F5156]">1. Paste Notice</span>
+                        <span className="text-[#CBD5E1]">→</span>
+                        <span>2. Analyze</span>
+                        <span className="text-[#CBD5E1]">→</span>
+                        <span>3. Plain-English Brief</span>
+                      </div>
+                    ) : null}
+
+                    <div className="flex items-baseline justify-between gap-2 border-b border-slate-200/80 pb-3">
                       <label
                         htmlFor="cc-notice-input"
-                        className="font-serif text-xl font-bold text-[#0F172A]"
+                        className="text-lg font-semibold text-slate-900"
                       >
                         Source Notice Text
                       </label>
-                      <span className="font-mono text-[11px] text-[#64748B]">
+                      <span className="font-mono text-[11px] text-slate-500">
                         {input.length} chars
                       </span>
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
-                      Paste a summons, FIR, writ, or legal notice for zero-token
-                      local triage and statute mapping.
+                    <p className="mt-2.5 text-xs leading-relaxed text-slate-500">
+                      {isFirm
+                        ? "Paste a summons, FIR, writ, or legal notice for zero-token local triage and statute mapping."
+                        : "Paste a summons, show cause notice, legal notice, or eCourts SMS alert. Zero-token local extraction runs first in your browser."}
                     </p>
 
                     <textarea
@@ -1337,45 +1319,53 @@ export function ClearChamberApp({
                       }}
                       rows={8}
                       placeholder="Paste a summons, show cause notice, legal notice, or eCourts SMS alert here..."
-                      className="mt-3 w-full flex-1 resize-none rounded-sm border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
+                      className="mt-4 min-h-[200px] w-full flex-1 resize-y rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
                     />
 
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleLoadSample()}
-                          className="inline-flex min-h-[38px] items-center justify-center gap-1.5 whitespace-nowrap rounded-sm border border-[#CBD5E1] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold leading-none text-[#0F172A] transition hover:border-[#0F172A]"
-                        >
-                          {ui.loadSample}
-                        </button>
+                      <div>
                         {input ? (
                           <button
                             type="button"
                             onClick={handleReset}
-                            className="inline-flex min-h-[38px] items-center justify-center whitespace-nowrap rounded-sm px-2.5 py-1.5 text-xs font-medium leading-none text-[#64748B] hover:text-[#0F172A]"
+                            className="inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium leading-none text-slate-600 transition hover:border-slate-400 hover:text-slate-900"
                           >
                             {ui.clear}
                           </button>
-                        ) : null}
+                        ) : (
+                          <span className="font-mono text-[10.5px] text-slate-400">
+                            Use Load Sample in top bar to test
+                          </span>
+                        )}
                       </div>
 
                       <button
                         type="submit"
                         disabled={!input.trim() || simLoading}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-[#0F172A] px-4 py-2 text-sm font-semibold leading-none text-white ring-1 ring-[#B48A3E]/50 transition hover:bg-[#1E293B] disabled:opacity-40"
+                        className={`inline-flex min-h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-semibold leading-none text-white transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                          isFirm
+                            ? "bg-[#0F172A] ring-1 ring-[#B48A3E]/50 hover:bg-[#1E293B]"
+                            : "bg-[#0F5156] hover:bg-[#0B3E42]"
+                        }`}
                       >
                         {simLoading ? (
-                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          <Loader2
+                            className="h-4 w-4 animate-spin"
+                            aria-hidden="true"
+                          />
                         ) : (
                           <FileSearch className="h-4 w-4" aria-hidden="true" />
                         )}
-                        {simLoading ? ui.analyzing : "Triage & Map Statutes"}
+                        {simLoading
+                          ? ui.analyzing
+                          : isFirm
+                            ? "Triage & Map Statutes"
+                            : "Explain My Notice"}
                       </button>
                     </div>
 
                     {lastUpdatedFlash ? (
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-sm border border-[#166534]/25 bg-[#166534]/5 px-3 py-2 text-[11px] font-medium text-[#166534]">
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#166534]/25 bg-[#166534]/5 px-3 py-2 text-[11px] font-medium text-[#166534]">
                         <span>✓ {lastUpdatedFlash}</span>
                         <button
                           type="button"
@@ -1395,145 +1385,22 @@ export function ClearChamberApp({
                     {analysisError ? (
                       <p
                         role="alert"
-                        className="mt-2.5 rounded-sm border border-[#92400E]/35 bg-[#92400E]/5 px-3 py-2 text-[11px] text-[#92400E]"
+                        className="mt-2.5 rounded-lg border border-[#92400E]/35 bg-[#92400E]/5 px-3 py-2 text-[11px] text-[#92400E]"
                       >
                         {analysisError}
                       </p>
                     ) : null}
                   </form>
-                </div>
-              ) : null}
 
-              <div
-                className={
-                  isFirm
-                    ? "grid grid-cols-1 gap-5"
-                    : "grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]"
-                }
-              >
-                {/* Citizen Mode Left Input Filing Card */}
-                {!isFirm ? (
-                <form
-                  onSubmit={handleAnalyzeSubmit}
-                  className="no-print cc-mode-card flex min-w-0 flex-col rounded-xl border border-[#CBD5E1] bg-[#FFFFFF] p-5 sm:p-6"
-                >
-                  <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-[#E2E8F0] pb-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
-                    <span className="text-[#0F5156]">1. Paste Notice</span>
-                    <span className="text-[#CBD5E1]">→</span>
-                    <span>2. Analyze</span>
-                    <span className="text-[#CBD5E1]">→</span>
-                    <span>3. Plain-English Brief</span>
-                  </div>
-                  <div className="legal-rule-bottom flex items-baseline justify-between gap-2 pb-3">
-                    <label
-                      htmlFor="cc-notice-input"
-                      className="font-serif text-xl font-bold text-[#0F172A]"
-                    >
-                      Source Notice Text
-                    </label>
-                    <span className="font-mono text-[11px] text-[#64748B]">
-                      {input.length} chars
-                    </span>
-                  </div>
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#64748B]">
-                    Paste a summons, show cause notice, legal notice, or eCourts
-                    SMS alert. Zero-token local extraction runs first in your
-                    browser.
-                  </p>
-
-                  <textarea
-                    id="cc-notice-input"
-                    value={input}
-                    onChange={(e) => {
-                      setLogoSparkle(false);
-                      setInput(e.target.value);
-                    }}
-                    rows={10}
-                    placeholder="Paste a summons, show cause notice, legal notice, or eCourts SMS alert here..."
-                    className="mt-4 w-full flex-1 resize-none rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] p-4 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
-                  />
-
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleLoadSample()}
-                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-2 text-xs font-semibold leading-none text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#F8F6F0]"
-                      >
-                        {ui.loadSample}
-                      </button>
-                      {input ? (
-                        <button
-                          type="button"
-                          onClick={handleReset}
-                          className="inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium leading-none text-[#64748B] transition hover:text-[#0F172A]"
-                        >
-                          {ui.clear}
-                        </button>
-                      ) : null}
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={!input.trim() || simLoading}
-                      className={`cc-mode-btn inline-flex min-h-[42px] items-center justify-center gap-2 whitespace-nowrap px-5 py-2.5 text-sm font-semibold leading-none transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                        isFirm ? "rounded-sm" : "rounded-lg"
-                      }`}
-                    >
-                      {simLoading ? (
-                        <Loader2
-                          className="h-4 w-4 animate-spin"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <FileSearch className="h-4 w-4" aria-hidden="true" />
-                      )}
-                      {simLoading
-                        ? ui.analyzing
-                        : isFirm
-                          ? "Triage & Map Statutes"
-                          : "Explain My Notice"}
-                    </button>
-                  </div>
-
-                  {lastUpdatedFlash ? (
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#166534]/25 bg-[#166534]/5 px-3 py-2 text-[11px] font-medium text-[#166534]">
-                      <span>✓ {lastUpdatedFlash}</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          outputPanelRef.current?.scrollIntoView({
-                            behavior: "smooth",
-                            block: "start",
-                          })
-                        }
-                        className="font-mono text-[10px] font-semibold underline underline-offset-2 xl:hidden"
-                      >
-                        View Brief ↓
-                      </button>
-                    </div>
-                  ) : null}
-
-                  {analysisError ? (
-                    <p
-                      role="alert"
-                      className="mt-2.5 rounded-lg border border-[#92400E]/35 bg-[#92400E]/5 px-3 py-2 text-[11px] text-[#92400E]"
-                    >
-                      {analysisError}
-                    </p>
-                  ) : null}
-                </form>
-                ) : null}
-
-                {/* Right Court Filing Output Sheet */}
-                <div
-                  ref={outputPanelRef}
-                  className={`print-brief-sheet cc-mode-card scroll-mt-4 flex min-w-0 flex-col border border-[#CBD5E1] bg-[#FFFFFF] ${
-                    isFirm
-                      ? "legal-margin-sheet rounded-sm py-5 pl-7 pr-4 sm:py-6 sm:pl-12 sm:pr-6"
-                      : "rounded-xl p-5 sm:p-6"
-                  }`}
-                >
+                  {/* Notice Triage Brief Output Sheet (flows directly beneath Input in both modes) */}
+                  <div
+                    ref={outputPanelRef}
+                    className={`print-brief-sheet scroll-mt-4 flex min-w-0 flex-col rounded-xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.06)] ${
+                      isFirm
+                        ? "legal-margin-sheet bg-[#FFFEF9] py-6 pl-7 pr-5 sm:pl-12 sm:pr-6"
+                        : "bg-white p-6"
+                    }`}
+                  >
                   {/* Print-Only Formal Crest Header */}
                   <div className="print-only-header legal-rule-bottom mb-4 hidden items-center justify-between pb-4">
                     <ClearChamberLogo size="md" />
@@ -1938,7 +1805,89 @@ export function ClearChamberApp({
                       </section>
                     </div>
                   )}
+                  </div>
                 </div>
+
+                {/* STICKY RIGHT RAIL */}
+                <aside className="no-print min-w-0 space-y-4 lg:sticky lg:top-6">
+                  {isFirm ? (
+                    <div className="rounded-xl border border-slate-200/80 border-t-2 border-t-[#B48A3E] bg-[#FFFEF9] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
+                      <div className="mb-3 flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100/80 p-1">
+                        <button
+                          type="button"
+                          onClick={() => setFirmRegistryTab("codes")}
+                          className={`inline-flex min-h-[34px] flex-1 items-center justify-center whitespace-nowrap rounded-md px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider leading-none transition ${
+                            firmRegistryTab === "codes"
+                              ? "bg-[#0F172A] text-white shadow-sm"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          Codes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFirmRegistryTab("council")}
+                          className={`inline-flex min-h-[34px] flex-1 items-center justify-center whitespace-nowrap rounded-md px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider leading-none transition ${
+                            firmRegistryTab === "council"
+                              ? "bg-[#0F172A] text-white shadow-sm"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          Bar Council
+                        </button>
+                      </div>
+                      {firmRegistryTab === "codes" ? (
+                        <FirmAllCodesSearch />
+                      ) : (
+                        <FirmBarCouncilDirectory />
+                      )}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-slate-200/80 border-t-2 border-t-[#0F5156] bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0F5156]">
+                        Citizen Concierge
+                      </p>
+                      <h2 className="mt-1 text-lg font-semibold text-slate-900">
+                        Key Dates &amp; Quick Checklist
+                      </h2>
+
+                      <div className="mt-4 rounded-lg border border-slate-200/80 bg-[#F4F3EF] p-4">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                          Next Hearing Date
+                        </p>
+                        <p className="mt-1 font-mono text-xl font-bold text-slate-900">
+                          {result?.next_vaidha?.date_text ?? "Awaiting notice"}
+                        </p>
+                      </div>
+
+                      <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-slate-700">
+                        {(
+                          result?.action_checklist ?? [
+                            "Paste your notice or tap Load Sample in the top bar.",
+                            "Review the plain-English summary and hearing date.",
+                            "Confirm facts with a qualified advocate before filing.",
+                          ]
+                        )
+                          .slice(0, 4)
+                          .map((item) => (
+                            <li key={item} className="flex items-start gap-2">
+                              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F5156]" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                      </ul>
+
+                      <button
+                        type="button"
+                        onClick={handleOpenCounselForCourt}
+                        className="mt-5 inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg border border-[#0F5156]/40 bg-[#0F5156]/5 px-4 py-2 text-xs font-semibold text-[#0F5156] transition hover:bg-[#0F5156] hover:text-white"
+                      >
+                        <Building2 className="h-3.5 w-3.5" />
+                        Find Counsel for This Court
+                      </button>
+                    </div>
+                  )}
+                </aside>
               </div>
 
               {/* Quick-Action Strip */}
