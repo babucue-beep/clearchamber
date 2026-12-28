@@ -1,9 +1,23 @@
 "use client";
 
 import * as React from "react";
+import { Capacitor } from "@capacitor/core";
 
 const SPLASH_KEY = "clearchamber-splash-seen";
 const DURATION_MS = 5000;
+
+export function isNativeAndroidApp(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    if (Capacitor.isNativePlatform()) {
+      return true;
+    }
+  } catch {
+    // Fallback below
+  }
+  const ua = window.navigator.userAgent || "";
+  return /; wv\)/i.test(ua) && /Android/i.test(ua);
+}
 
 export function LaunchSplash() {
   const [visible, setVisible] = React.useState(false);
@@ -11,13 +25,18 @@ export function LaunchSplash() {
   const [progress, setProgress] = React.useState(0);
 
   React.useEffect(() => {
+    // Only show the 5-second opening splash inside the native Android APK.
+    if (!isNativeAndroidApp()) {
+      return;
+    }
+
     try {
       if (window.sessionStorage.getItem(SPLASH_KEY) === "1") {
         return;
       }
       window.sessionStorage.setItem(SPLASH_KEY, "1");
     } catch {
-      // If sessionStorage is unavailable, still show once on mount
+      // If sessionStorage is unavailable, still show once on cold mount
     }
 
     setVisible(true);

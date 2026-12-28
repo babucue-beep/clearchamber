@@ -66,6 +66,7 @@ import {
   ClearChamberCrest,
   ClearChamberLogo,
 } from "@/components/ClearChamberCrest";
+import { isNativeAndroidApp } from "@/components/LaunchSplash";
 import {
   RubberStamp,
   useRegistryTimestamp,
@@ -208,12 +209,16 @@ export function ClearChamberApp({
   const outputPanelRef = React.useRef<HTMLDivElement | null>(null);
 
   const [langCode, setLangCode] = React.useState<string>(DEFAULT_LANGUAGE_CODE);
+  const [logoSparkle, setLogoSparkle] = React.useState(false);
   const [translation, setTranslation] = React.useState<TranslationState | null>(null);
   const [translating, setTranslating] = React.useState(false);
   const [copiedTranslation, setCopiedTranslation] = React.useState(false);
 
   React.useEffect(() => {
     try {
+      if (!isNativeAndroidApp()) {
+        setLogoSparkle(true);
+      }
       const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
       if (saved) {
         setLangCode(getCourtLanguage(saved).code);
@@ -369,12 +374,14 @@ export function ClearChamberApp({
 
   const handleAnalyzeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setLogoSparkle(false);
     const shouldScroll =
       typeof window !== "undefined" && window.innerWidth < 1280;
     void runAnalysis(input, mode, shouldScroll);
   };
 
   const handleLoadSample = (sample?: SampleNotice) => {
+    setLogoSparkle(false);
     const chosen = sample ?? SAMPLE_NOTICES[1];
     setInput(chosen.text);
     setActiveView("reader");
@@ -418,6 +425,7 @@ export function ClearChamberApp({
   };
 
   const handleSwitchMode = (nextMode: ClearChamberMode) => {
+    setLogoSparkle(false);
     try {
       window.localStorage.setItem(MODE_STORAGE_KEY, nextMode);
     } catch {
@@ -862,7 +870,11 @@ export function ClearChamberApp({
               onClick={() => setActiveView("reader")}
               className="text-left focus:outline-none"
             >
-              <ClearChamberLogo size="md" subtitle={ui.subtitle} />
+              <ClearChamberLogo
+                size="md"
+                subtitle={ui.subtitle}
+                sparkle={logoSparkle}
+              />
             </button>
           </div>
 
@@ -1284,7 +1296,10 @@ export function ClearChamberApp({
                   <textarea
                     id="cc-notice-input"
                     value={input}
-                    onChange={(e) => setInput(e.target.value)}
+                    onChange={(e) => {
+                      setLogoSparkle(false);
+                      setInput(e.target.value);
+                    }}
                     rows={10}
                     placeholder="Paste a summons, show cause notice, legal notice, or eCourts SMS alert here..."
                     className="mt-4 w-full flex-1 resize-none rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] p-4 text-sm leading-relaxed text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
