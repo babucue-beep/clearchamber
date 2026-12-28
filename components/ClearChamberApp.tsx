@@ -537,7 +537,7 @@ export function ClearChamberApp({
   return (
     <div className="flex min-h-screen flex-col bg-[#F2F0EB] text-[#0F172A]">
       {/* Top Registry Bar */}
-      <header className="sticky top-0 z-40 border-b border-[#D8D3C8] bg-[#FFFEF9]/95 backdrop-blur-md">
+      <header className="relative z-20 border-b border-[#D8D3C8] bg-[#FFFEF9]">
         <div className="flex h-[70px] items-center justify-between gap-3 px-4 sm:px-6">
           {/* Left: Sidebar Toggle + Bespoke Crest Logo */}
           <div className="flex items-center gap-3">
@@ -944,7 +944,7 @@ export function ClearChamberApp({
                 {/* Right Court Filing Output Sheet */}
                 <div
                   ref={outputPanelRef}
-                  className="print-brief-sheet legal-margin-sheet scroll-mt-24 flex flex-col rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] py-6 pl-12 pr-6 shadow-[0_2px_16px_rgba(15,23,42,0.06)] xl:col-span-7"
+                  className="print-brief-sheet legal-margin-sheet scroll-mt-4 flex flex-col rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] py-6 pl-12 pr-6 shadow-[0_2px_16px_rgba(15,23,42,0.06)] xl:col-span-7"
                 >
                   {/* Print-Only Formal Crest Header */}
                   <div className="print-only-header legal-rule-bottom mb-4 hidden items-center justify-between pb-4">
