@@ -846,16 +846,16 @@ export function ClearChamberApp({
         className={isFirm ? "cc-ribbon-firm" : "cc-ribbon-citizen"}
         aria-hidden="true"
       />
-      {/* Top Registry Bar */}
-      <header className="cc-safe-top relative z-20 w-full border-b border-[var(--cc-border)] bg-[var(--cc-paper)]">
+      {/* Top Registry Bar — Single Horizontal Midline */}
+      <header className="cc-safe-top relative z-20 w-full border-b border-[#E2E8F0] bg-[#FFFFFF]">
         <div className="flex h-[68px] items-center justify-between gap-2 px-3 sm:h-[70px] sm:gap-3 sm:px-6">
           {/* Left: Sidebar Toggle + Bespoke Crest Logo */}
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen((prev) => !prev)}
               aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-              className="hidden h-9 w-9 items-center justify-center rounded-lg border border-[#D8D3C8] bg-[#FFFEF9] text-[#475569] transition hover:border-[#0F172A] hover:text-[#0F172A] lg:inline-flex"
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] transition hover:border-[#0F172A] hover:text-[#0F172A] lg:inline-flex"
             >
               {sidebarOpen ? (
                 <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
@@ -868,7 +868,7 @@ export function ClearChamberApp({
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#D8D3C8] bg-[#FFFEF9] text-[#475569] lg:hidden"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] lg:hidden"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -876,7 +876,7 @@ export function ClearChamberApp({
             <button
               type="button"
               onClick={() => setActiveView("reader")}
-              className="text-left focus:outline-none"
+              className="min-w-0 flex-1 text-left focus:outline-none"
             >
               <ClearChamberLogo
                 size="md"
@@ -940,7 +940,8 @@ export function ClearChamberApp({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#D8D3C8] bg-[#FFFEF9] px-3 py-2 text-xs font-medium leading-none text-[#475569] transition hover:border-[#0F172A] hover:text-[#0F172A]"
+              aria-label={ui.clear}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-xs font-medium leading-none text-[#475569] transition hover:border-[#0F172A] hover:text-[#0F172A] sm:w-auto sm:px-3"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{ui.clear}</span>
@@ -1175,12 +1176,12 @@ export function ClearChamberApp({
           {showOnboarding ? (
             <section
               aria-label="Choose your workspace"
-              className="no-print cc-sheet-reset mb-6 rounded-xl border border-[#C9C4B8] bg-white p-5 shadow-sm sm:p-6"
+              className="no-print cc-sheet-reset mb-6 rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6"
             >
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3.5">
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3.5">
                   <ClearChamberCrest className="h-16 w-16" />
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#64748B]">
                       Welcome to ClearChamber
                     </p>
@@ -1192,7 +1193,7 @@ export function ClearChamberApp({
                 <button
                   type="button"
                   onClick={() => handleChooseOnboardingMode(mode)}
-                  className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] underline underline-offset-4 hover:text-[#0F172A]"
+                  className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B] underline underline-offset-4 hover:text-[#0F172A]"
                 >
                   Dismiss
                 </button>
@@ -1306,19 +1307,28 @@ export function ClearChamberApp({
               <div
                 className={
                   isFirm
-                    ? "grid grid-cols-1 gap-5 xl:grid-cols-12"
-                    : "mx-auto grid max-w-3xl grid-cols-1 gap-6"
+                    ? "grid grid-cols-1 gap-5 lg:grid-cols-[1.15fr_0.85fr]"
+                    : "grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]"
                 }
               >
                 {/* Left Input Filing Card */}
                 <form
                   onSubmit={handleAnalyzeSubmit}
-                  className={`no-print cc-mode-card flex min-w-0 flex-col border shadow-[0_2px_12px_rgba(15,23,42,0.05)] ${
+                  className={`no-print cc-mode-card flex min-w-0 flex-col border border-[#E2E8F0] ${
                     isFirm
-                      ? "rounded-sm p-4 sm:p-5 xl:col-span-5"
-                      : "rounded-xl p-5 sm:p-7"
+                      ? "rounded-sm p-4 sm:p-5"
+                      : "rounded-xl p-5 sm:p-6"
                   }`}
                 >
+                  {!isFirm ? (
+                    <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-[#E2E8F0] pb-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                      <span className="text-[#0F5156]">1. Paste Notice</span>
+                      <span className="text-[#CBD5E1]">→</span>
+                      <span>2. Analyze</span>
+                      <span className="text-[#CBD5E1]">→</span>
+                      <span>3. Plain-English Brief</span>
+                    </div>
+                  ) : null}
                   <div className="legal-rule-bottom flex items-baseline justify-between gap-2 pb-3">
                     <label
                       htmlFor="cc-notice-input"
@@ -1422,10 +1432,10 @@ export function ClearChamberApp({
                 {/* Right Court Filing Output Sheet */}
                 <div
                   ref={outputPanelRef}
-                  className={`print-brief-sheet cc-mode-card scroll-mt-4 flex min-w-0 flex-col border shadow-[0_2px_16px_rgba(15,23,42,0.06)] ${
+                  className={`print-brief-sheet cc-mode-card scroll-mt-4 flex min-w-0 flex-col border border-[#E2E8F0] ${
                     isFirm
-                      ? "legal-margin-sheet rounded-sm py-5 pl-7 pr-4 sm:py-6 sm:pl-12 sm:pr-6 xl:col-span-7"
-                      : "rounded-xl p-5 sm:p-7"
+                      ? "legal-margin-sheet rounded-sm py-5 pl-7 pr-4 sm:py-6 sm:pl-12 sm:pr-6"
+                      : "rounded-xl p-5 sm:p-6"
                   }`}
                 >
                   {/* Print-Only Formal Crest Header */}

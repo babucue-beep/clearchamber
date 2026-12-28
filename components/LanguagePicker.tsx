@@ -77,7 +77,7 @@ export function LanguagePicker({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label="Select court language"
-        className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#F8F6F0]"
+        className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 text-xs font-semibold leading-none text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#F8FAFC]"
       >
         <Globe className="h-3.5 w-3.5 shrink-0 text-[#1E3A5F]" aria-hidden="true" />
         <span className="font-mono text-[11px] uppercase tracking-wider">
