@@ -13,73 +13,69 @@
 }
 
 :root {
-  --cc-canvas: #f4f3ef;
+  --cc-canvas: #f5f7fa;
   --cc-paper: #ffffff;
   --cc-paper-muted: #f8fafc;
   --cc-border: #e2e8f0;
   --cc-border-strong: #cbd5e1;
-  --cc-navy: #0f172a;
-  --cc-navy-hover: #1e293b;
-  --cc-accent: #0f172a;
-  --cc-accent-hover: #1e293b;
-  --cc-accent-soft: rgba(180, 138, 62, 0.1);
-  --cc-brass: #b48a3e;
+  --cc-text: #111827;
+  --cc-accent: #2563eb;
+  --cc-accent-hover: #1d4ed8;
+  --cc-accent-soft: #eff4ff;
+  --cc-verified-bg: #ecfdf3;
+  --cc-verified-fg: #027a48;
+  --cc-warn-bg: #fffaeb;
+  --cc-warn-fg: #b54708;
   --cc-slate: #475569;
   --cc-slate-muted: #64748b;
   --cc-card-radius: 0.75rem;
 }
 
 [data-mode="citizen"] {
-  --cc-canvas: #f4f3ef;
+  --cc-canvas: #f5f7fa;
   --cc-paper: #ffffff;
   --cc-paper-muted: #f8fafc;
   --cc-border: #e2e8f0;
   --cc-border-strong: #cbd5e1;
-  --cc-accent: #0f5156;
-  --cc-accent-hover: #0b3e42;
-  --cc-accent-soft: rgba(15, 81, 86, 0.08);
+  --cc-accent: #2563eb;
+  --cc-accent-hover: #1d4ed8;
+  --cc-accent-soft: #eff4ff;
   --cc-card-radius: 0.75rem;
 }
 
 [data-mode="firm"] {
-  --cc-canvas: #f1f5f9;
-  --cc-paper: #fffef9;
+  --cc-canvas: #f5f7fa;
+  --cc-paper: #ffffff;
   --cc-paper-muted: #f8fafc;
   --cc-border: #e2e8f0;
   --cc-border-strong: #cbd5e1;
-  --cc-accent: #0f172a;
-  --cc-accent-hover: #1e293b;
-  --cc-accent-soft: rgba(180, 138, 62, 0.12);
-  --cc-card-radius: 0.25rem;
+  --cc-accent: #1d4ed8;
+  --cc-accent-hover: #1e40af;
+  --cc-accent-soft: #eff4ff;
+  --cc-card-radius: 0.75rem;
 }
 
 html,
 body {
   background-color: var(--cc-canvas);
-  color: var(--cc-navy);
+  color: var(--cc-text);
   max-width: 100%;
   overflow-x: clip;
   overflow-wrap: anywhere;
   -webkit-text-size-adjust: 100%;
 }
 
-/* Mode-specific top ribbon bars */
+/* Clean Provakil top hairline ribbons */
 .cc-ribbon-citizen {
   height: 3px;
   width: 100%;
-  background-color: #0f5156;
+  background: linear-gradient(90deg, #2563eb 0%, #0d9488 100%);
 }
 
 .cc-ribbon-firm {
-  height: 5px;
+  height: 3px;
   width: 100%;
-  background: linear-gradient(
-    to bottom,
-    #0f172a 0%,
-    #0f172a 55%,
-    #b48a3e 55%,
-    #b48a3e 100%
-  );
+  background-color: #1d4ed8;
 }
 
 .cc-mode-card {

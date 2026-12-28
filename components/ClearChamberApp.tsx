@@ -65,6 +65,13 @@ import { LanguagePicker } from "@/components/LanguagePicker";
 import { FirmAllCodesSearch } from "@/components/FirmAllCodesSearch";
 import { FirmBarCouncilDirectory } from "@/components/FirmBarCouncilDirectory";
 import {
+  BarCouncilRadialMeter,
+  CodesBreakdownBar,
+  DeadlineTimeline,
+  NoticeStagePipeline,
+} from "@/components/ProvakilGraphicPanels";
+import type { AllCodesFamily } from "@/lib/allCodesSearch";
+import {
   ClearChamberCrest,
   ClearChamberLogo,
 } from "@/components/ClearChamberCrest";
@@ -206,7 +213,15 @@ export function ClearChamberApp({
   const [refId, setRefId] = React.useState<string>(
     initialMode === "b2b_firm" ? "CC-2026-FRM-DRAFT" : "CC-2026-CTZ-DRAFT",
   );
-  const [firmRegistryTab, setFirmRegistryTab] = React.useState<"codes" | "council">("codes");
+  const [firmRegistryTab, setFirmRegistryTab] = React.useState<
+    "triage" | "codes" | "council"
+  >("triage");
+  const [extCodeFamily, setExtCodeFamily] = React.useState<
+    "ALL" | AllCodesFamily | undefined
+  >(undefined);
+  const [extCodeQuery, setExtCodeQuery] = React.useState<string | undefined>(
+    undefined,
+  );
   const [simulation, setSimulation] = React.useState<SimulationOutline | null>(null);
   const [simLoading, setSimLoading] = React.useState(false);
   const [analysisError, setAnalysisError] = React.useState<string | null>(null);
@@ -839,23 +854,23 @@ export function ClearChamberApp({
   return (
     <div
       data-mode={isFirm ? "firm" : "citizen"}
-      className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-[var(--cc-canvas)] text-[#0F172A] transition-colors duration-200"
+      className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-[#F5F7FA] text-[#111827] transition-colors duration-200"
     >
-      {/* Mode-Specific Top Accent Ribbon */}
+      {/* Mode-Specific Top Hairline */}
       <div
         className={isFirm ? "cc-ribbon-firm" : "cc-ribbon-citizen"}
         aria-hidden="true"
       />
-      {/* Top Registry Bar — Solid Judicial Navy (#0F172A) + Brass Hairline */}
-      <header className="cc-safe-top relative z-20 w-full border-b-2 border-[#B48A3E] bg-[#0F172A] text-white">
-        <div className="flex h-[68px] items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-3 sm:px-6">
-          {/* Left: Sidebar Toggle + Bespoke Crest Logo */}
+      {/* Top Bar — Pure Provakil White (#FFFFFF) */}
+      <header className="cc-safe-top relative z-20 w-full border-b border-[#E2E8F0] bg-[#FFFFFF] text-[#111827]">
+        <div className="flex h-[68px] items-center justify-between gap-2 px-3 sm:h-[70px] sm:gap-3 sm:px-6">
+          {/* Left: Sidebar Toggle + Gold-Star Shield Crest */}
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen((prev) => !prev)}
               aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white transition hover:border-[#DFC17E] hover:bg-white/20 lg:inline-flex"
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] transition hover:border-[#2563EB] hover:text-[#2563EB] lg:inline-flex"
             >
               {sidebarOpen ? (
                 <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
@@ -868,7 +883,7 @@ export function ClearChamberApp({
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white transition hover:border-[#DFC17E] hover:bg-white/20 lg:hidden"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] transition hover:border-[#2563EB] hover:text-[#2563EB] lg:hidden"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -882,7 +897,6 @@ export function ClearChamberApp({
                 size="md"
                 subtitle={ui.subtitle}
                 sparkle={logoSparkle}
-                inverted
               />
             </button>
           </div>
@@ -892,15 +906,15 @@ export function ClearChamberApp({
             <div
               role="group"
               aria-label="Workspace mode"
-              className="flex items-center rounded-lg border border-white/20 bg-white/10 p-1"
+              className="flex items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1"
             >
               <button
                 type="button"
                 onClick={() => handleSwitchMode("b2c_citizen")}
-                className={`inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-semibold leading-none transition ${
+                className={`inline-flex min-h-[32px] items-center justify-center whitespace-nowrap rounded-md px-3.5 py-1 text-xs font-semibold leading-none transition ${
                   !isFirm
-                    ? "bg-[#0F5156] text-white shadow-sm ring-1 ring-white/20"
-                    : "text-white/80 hover:text-white"
+                    ? "bg-[#2563EB] text-white"
+                    : "text-[#475569] hover:text-[#111827]"
                 }`}
               >
                 Citizen
@@ -908,33 +922,32 @@ export function ClearChamberApp({
               <button
                 type="button"
                 onClick={() => handleSwitchMode("b2b_firm")}
-                className={`inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-semibold leading-none transition ${
+                className={`inline-flex min-h-[32px] items-center justify-center whitespace-nowrap rounded-md px-3.5 py-1 text-xs font-semibold leading-none transition ${
                   isFirm
-                    ? "bg-[#B48A3E] text-[#0F172A] shadow-sm"
-                    : "text-white/80 hover:text-white"
+                    ? "bg-[#1D4ED8] text-white"
+                    : "text-[#475569] hover:text-[#111827]"
                 }`}
               >
                 Firm
               </button>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-emerald-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF3] px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#027A48]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#027A48]" />
               0-TOKEN LOCAL
             </span>
           </div>
 
-          {/* Right: Language Registry + Actions */}
+          {/* Right: Language Registry + Single Load Sample + Reset */}
           <div className="flex shrink-0 items-center gap-2">
             <LanguagePicker
               activeLanguage={activeLang}
               onSelect={handleSelectLanguage}
-              inverted
             />
             <button
               type="button"
               onClick={() => handleLoadSample()}
-              className="hidden min-h-[36px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#DFC17E]/50 bg-[#B48A3E]/15 px-3 py-1.5 text-xs font-semibold leading-none text-[#F6E3B4] transition hover:bg-[#B48A3E] hover:text-[#0F172A] sm:inline-flex"
+              className="hidden min-h-[36px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2563EB] px-3.5 py-1.5 text-xs font-semibold leading-none text-white transition hover:bg-[#1D4ED8] sm:inline-flex"
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               {ui.loadSample}
@@ -943,7 +956,7 @@ export function ClearChamberApp({
               type="button"
               onClick={handleReset}
               aria-label={ui.clear}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/25 bg-white/10 text-xs font-medium leading-none text-white transition hover:border-[#DFC17E] hover:bg-white/20 sm:w-auto sm:px-3"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-xs font-medium leading-none text-[#475569] transition hover:border-[#2563EB] hover:text-[#2563EB] sm:w-auto sm:px-3"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{ui.clear}</span>
@@ -1011,9 +1024,9 @@ export function ClearChamberApp({
 
       {/* Main Layout */}
       <div className="flex flex-1">
-        {/* Desktop Collapsible Sidebar */}
+          {/* Desktop Sidebar — Clean Provakil White */}
         <aside
-          className={`hidden shrink-0 flex-col border-r border-[#D8D3C8] bg-[#FFFEF9] transition-all duration-200 lg:flex ${
+          className={`hidden shrink-0 flex-col border-r border-[#E2E8F0] bg-[#FFFFFF] transition-all duration-200 lg:flex ${
             sidebarOpen ? "w-64" : "w-[74px]"
           }`}
         >
@@ -1026,18 +1039,18 @@ export function ClearChamberApp({
                   type="button"
                   title={!sidebarOpen ? item.label : undefined}
                   onClick={item.onClick}
-                  className={`flex items-center rounded-r-lg border-l-2 px-3 py-2.5 text-sm transition ${
+                  className={`flex items-center rounded-lg px-3 py-2.5 text-sm transition ${
                     sidebarOpen ? "justify-between" : "justify-center"
                   } ${
                     item.active
-                      ? "border-[#B48A3E] bg-[#F8FAFC] font-semibold text-[#0F172A]"
-                      : "border-transparent font-medium text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                      ? "bg-[#EFF4FF] font-semibold text-[#2563EB]"
+                      : "font-medium text-[#475569] hover:bg-[#F8FAFC] hover:text-[#111827]"
                   }`}
                 >
                   <span className="flex items-center gap-3">
                     <Icon
                       className={`h-4 w-4 shrink-0 ${
-                        item.active ? "text-[#B48A3E]" : ""
+                        item.active ? "text-[#2563EB]" : ""
                       }`}
                       aria-hidden="true"
                     />
@@ -1047,10 +1060,10 @@ export function ClearChamberApp({
                     <span
                       className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                         item.active
-                          ? "bg-[#0F172A] text-[#DFC17E]"
+                          ? "bg-[#2563EB] text-white"
                           : item.id === "firm-toggle" && isFirm
-                            ? "bg-[#0F172A]/10 text-[#0F172A]"
-                            : "bg-[#F1F5F9] text-[#64748B]"
+                            ? "bg-[#EFF4FF] text-[#1D4ED8]"
+                            : "bg-[#F8FAFC] text-[#475569]"
                       }`}
                     >
                       {item.badge}
@@ -1273,41 +1286,169 @@ export function ClearChamberApp({
             </div>
           ) : null}
 
-          {/* VIEW 1: NOTICE READER */}
+          {/* VIEW 1: NOTICE READER (Provakil Operational Workspace) */}
           {activeView === "reader" ? (
-            <div key={workspaceResetKey} className="cc-sheet-reset space-y-6">
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
-                {/* PRIMARY LEFT COLUMN (Input → Output in one cohesive visual flow) */}
-                <div className="min-w-0 space-y-6">
+            <div key={workspaceResetKey} className="cc-sheet-reset space-y-5">
+              {/* 4-Card Interactive KPI Strip */}
+              <div className="no-print grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    Engine Status
+                  </p>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="text-base font-semibold text-[#111827]">
+                      0-Token Local
+                    </span>
+                    <span className="rounded-full bg-[#ECFDF3] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#027A48]">
+                      Active
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExtCodeFamily("ALL");
+                    setExtCodeQuery("");
+                    setFirmRegistryTab("codes");
+                  }}
+                  className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 text-left transition hover:border-[#2563EB]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                      Indexed Records
+                    </p>
+                    <span className="font-mono text-xs font-bold text-[#2563EB]">
+                      23 Codes
+                    </span>
+                  </div>
+                  <div className="mt-3">
+                    <CodesBreakdownBar
+                      compact
+                      onSelectFamily={(fam) => {
+                        setExtCodeFamily(fam);
+                        setExtCodeQuery("");
+                        setFirmRegistryTab("codes");
+                      }}
+                    />
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setFirmRegistryTab("council")}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 text-left transition hover:border-[#2563EB]"
+                >
+                  <div className="min-w-0">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                      BCI &amp; BCTNP
+                    </p>
+                    <p className="mt-1 truncate text-sm font-semibold text-[#111827]">
+                      Verified Registry
+                    </p>
+                  </div>
+                  <BarCouncilRadialMeter size={42} />
+                </button>
+
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    Next Action
+                  </p>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="truncate font-mono text-sm font-semibold text-[#111827]">
+                      {result?.next_vaidha?.date_text ?? "Awaiting notice"}
+                    </span>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                        result?.next_vaidha
+                          ? "bg-[#FFFAEB] text-[#B54708]"
+                          : "bg-[#F8FAFC] text-[#475569]"
+                      }`}
+                    >
+                      {result?.next_vaidha ? "Deadline" : "Ready"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Single-Line Workspace Tabs */}
+              <div className="no-scrollbar no-print flex gap-1.5 overflow-x-auto border-b border-[#E2E8F0] pb-2">
+                {(
+                  [
+                    { id: "triage", label: "Triage Workspace" },
+                    { id: "codes", label: "All-Codes Search" },
+                    { id: "council", label: "Bar Council Registry" },
+                  ] as const
+                ).map((tab) => {
+                  const active = firmRegistryTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setFirmRegistryTab(tab.id)}
+                      className={`inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold leading-none transition ${
+                        active
+                          ? "bg-[#2563EB] text-white"
+                          : "bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:border-[#2563EB] hover:text-[#2563EB]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {firmRegistryTab === "codes" ? (
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 sm:p-5">
+                    <p className="mb-2.5 text-xs font-semibold text-[#111827]">
+                      Codes Breakdown (Click a segment to filter)
+                    </p>
+                    <CodesBreakdownBar
+                      onSelectFamily={(fam) => {
+                        setExtCodeFamily(fam);
+                        setExtCodeQuery("");
+                      }}
+                    />
+                  </div>
+                  <FirmAllCodesSearch
+                    externalFamily={extCodeFamily}
+                    externalQuery={extCodeQuery}
+                  />
+                </div>
+              ) : firmRegistryTab === "council" ? (
+                <FirmBarCouncilDirectory />
+              ) : (
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_0.65fr] lg:items-start">
+                {/* PRIMARY LEFT COLUMN (Pipeline + Input → Output) */}
+                <div className="min-w-0 space-y-5">
+                  <NoticeStagePipeline
+                    hasInput={input.trim().length > 0}
+                    hasResult={Boolean(result)}
+                    statutesCount={detectedLaws.length}
+                    reviewConfirmed={reviewConfirmed}
+                    flaggedForReview={flaggedForReview}
+                  />
+
                   <form
                     onSubmit={handleAnalyzeSubmit}
-                    className="no-print flex min-w-0 flex-col rounded-xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.06)]"
+                    className="no-print flex min-w-0 flex-col rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 sm:p-6"
                   >
-                    {!isFirm ? (
-                      <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-slate-200/80 pb-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
-                        <span className="text-[#0F5156]">1. Paste Notice</span>
-                        <span className="text-[#CBD5E1]">→</span>
-                        <span>2. Analyze</span>
-                        <span className="text-[#CBD5E1]">→</span>
-                        <span>3. Plain-English Brief</span>
-                      </div>
-                    ) : null}
-
-                    <div className="flex items-baseline justify-between gap-2 border-b border-slate-200/80 pb-3">
+                    <div className="flex items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
                       <label
                         htmlFor="cc-notice-input"
-                        className="text-lg font-semibold text-slate-900"
+                        className="text-base font-semibold text-[#111827]"
                       >
                         Source Notice Text
                       </label>
-                      <span className="font-mono text-[11px] text-slate-500">
+                      <span className="font-mono text-[11px] text-[#64748B]">
                         {input.length} chars
                       </span>
                     </div>
-                    <p className="mt-2.5 text-xs leading-relaxed text-slate-500">
+                    <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
                       {isFirm
                         ? "Paste a summons, FIR, writ, or legal notice for zero-token local triage and statute mapping."
-                        : "Paste a summons, show cause notice, legal notice, or eCourts SMS alert. Zero-token local extraction runs first in your browser."}
+                        : "Paste a summons, show cause notice, legal notice, or eCourts SMS alert."}
                     </p>
 
                     <textarea
@@ -1317,9 +1458,9 @@ export function ClearChamberApp({
                         setLogoSparkle(false);
                         setInput(e.target.value);
                       }}
-                      rows={8}
+                      rows={7}
                       placeholder="Paste a summons, show cause notice, legal notice, or eCourts SMS alert here..."
-                      className="mt-4 min-h-[200px] w-full flex-1 resize-y rounded-lg border border-slate-200 bg-slate-50/70 p-4 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F172A]/10"
+                      className="mt-3.5 min-h-[190px] w-full flex-1 resize-y rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm leading-relaxed text-[#111827] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
                     />
 
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
@@ -1328,12 +1469,12 @@ export function ClearChamberApp({
                           <button
                             type="button"
                             onClick={handleReset}
-                            className="inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium leading-none text-slate-600 transition hover:border-slate-400 hover:text-slate-900"
+                            className="inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium leading-none text-[#475569] transition hover:border-[#2563EB] hover:text-[#2563EB]"
                           >
                             {ui.clear}
                           </button>
                         ) : (
-                          <span className="font-mono text-[10.5px] text-slate-400">
+                          <span className="font-mono text-[10.5px] text-[#64748B]">
                             Use Load Sample in top bar to test
                           </span>
                         )}
@@ -1342,11 +1483,7 @@ export function ClearChamberApp({
                       <button
                         type="submit"
                         disabled={!input.trim() || simLoading}
-                        className={`inline-flex min-h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 py-2.5 text-sm font-semibold leading-none text-white transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                          isFirm
-                            ? "bg-[#0F172A] ring-1 ring-[#B48A3E]/50 hover:bg-[#1E293B]"
-                            : "bg-[#0F5156] hover:bg-[#0B3E42]"
-                        }`}
+                        className="inline-flex min-h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-semibold leading-none text-white transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {simLoading ? (
                           <Loader2
@@ -1808,87 +1945,79 @@ export function ClearChamberApp({
                   </div>
                 </div>
 
-                {/* STICKY RIGHT RAIL */}
+                {/* STICKY RIGHT RAIL — Visual Timeline, Quick-Jump Chips & Checklist */}
                 <aside className="no-print min-w-0 space-y-4 lg:sticky lg:top-6">
-                  {isFirm ? (
-                    <div className="rounded-xl border border-slate-200/80 border-t-2 border-t-[#B48A3E] bg-[#FFFEF9] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-                      <div className="mb-3 flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100/80 p-1">
+                  <DeadlineTimeline
+                    nextDateText={result?.next_vaidha?.date_text}
+                    daysAway={result?.next_vaidha?.days_away}
+                    hasResult={Boolean(result)}
+                  />
+
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 sm:p-5">
+                    <p className="text-xs font-semibold text-[#111827]">
+                      Quick-Jump Sections
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[#64748B]">
+                      Instant lookup in All-Codes Search
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {["07R11", "318", "138", "226"].map((code) => (
                         <button
+                          key={code}
                           type="button"
-                          onClick={() => setFirmRegistryTab("codes")}
-                          className={`inline-flex min-h-[34px] flex-1 items-center justify-center whitespace-nowrap rounded-md px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider leading-none transition ${
-                            firmRegistryTab === "codes"
-                              ? "bg-[#0F172A] text-white shadow-sm"
-                              : "text-slate-600 hover:text-slate-900"
-                          }`}
+                          onClick={() => {
+                            setExtCodeFamily("ALL");
+                            setExtCodeQuery(code);
+                            setFirmRegistryTab("codes");
+                          }}
+                          className="inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 font-mono text-xs font-semibold text-[#2563EB] transition hover:border-[#2563EB] hover:bg-[#EFF4FF]"
                         >
-                          Codes
+                          {code}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => setFirmRegistryTab("council")}
-                          className={`inline-flex min-h-[34px] flex-1 items-center justify-center whitespace-nowrap rounded-md px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider leading-none transition ${
-                            firmRegistryTab === "council"
-                              ? "bg-[#0F172A] text-white shadow-sm"
-                              : "text-slate-600 hover:text-slate-900"
-                          }`}
-                        >
-                          Bar Council
-                        </button>
-                      </div>
-                      {firmRegistryTab === "codes" ? (
-                        <FirmAllCodesSearch />
-                      ) : (
-                        <FirmBarCouncilDirectory />
-                      )}
+                      ))}
                     </div>
-                  ) : (
-                    <div className="rounded-xl border border-slate-200/80 border-t-2 border-t-[#0F5156] bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0F5156]">
-                        Citizen Concierge
+                  </div>
+
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 sm:p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-[#111827]">
+                        Action Checklist
                       </p>
-                      <h2 className="mt-1 text-lg font-semibold text-slate-900">
-                        Key Dates &amp; Quick Checklist
-                      </h2>
+                      <span className="rounded-full bg-[#F8FAFC] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#475569]">
+                        {completedCount}/{checklist.length}
+                      </span>
+                    </div>
+                    <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#475569]">
+                      {(
+                        result?.action_checklist ?? [
+                          "Paste your notice or tap Load Sample in the top bar.",
+                          "Review the summary and hearing date.",
+                          "Confirm facts with a qualified advocate before filing.",
+                        ]
+                      )
+                        .slice(0, 4)
+                        .map((item) => (
+                          <li key={item} className="flex items-start gap-2">
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#027A48]" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                    </ul>
 
-                      <div className="mt-4 rounded-lg border border-slate-200/80 bg-[#F4F3EF] p-4">
-                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                          Next Hearing Date
-                        </p>
-                        <p className="mt-1 font-mono text-xl font-bold text-slate-900">
-                          {result?.next_vaidha?.date_text ?? "Awaiting notice"}
-                        </p>
-                      </div>
-
-                      <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-slate-700">
-                        {(
-                          result?.action_checklist ?? [
-                            "Paste your notice or tap Load Sample in the top bar.",
-                            "Review the plain-English summary and hearing date.",
-                            "Confirm facts with a qualified advocate before filing.",
-                          ]
-                        )
-                          .slice(0, 4)
-                          .map((item) => (
-                            <li key={item} className="flex items-start gap-2">
-                              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F5156]" />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                      </ul>
-
+                    {!isFirm ? (
                       <button
                         type="button"
                         onClick={handleOpenCounselForCourt}
-                        className="mt-5 inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg border border-[#0F5156]/40 bg-[#0F5156]/5 px-4 py-2 text-xs font-semibold text-[#0F5156] transition hover:bg-[#0F5156] hover:text-white"
+                        className="mt-4 inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-lg border border-[#2563EB]/30 bg-[#EFF4FF] px-3.5 py-2 text-xs font-semibold text-[#1D4ED8] transition hover:bg-[#2563EB] hover:text-white"
                       >
                         <Building2 className="h-3.5 w-3.5" />
                         Find Counsel for This Court
                       </button>
-                    </div>
-                  )}
+                    ) : null}
+                  </div>
                 </aside>
               </div>
+              )}
 
               {/* Quick-Action Strip */}
               {result ? (

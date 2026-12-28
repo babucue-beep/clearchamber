@@ -8,10 +8,32 @@ import {
   type AllCodesFamily,
 } from "@/lib/allCodesSearch";
 
-export function FirmAllCodesSearch() {
-  const [query, setQuery] = React.useState("");
-  const [family, setFamily] = React.useState<"ALL" | AllCodesFamily>("ALL");
-  const [browseAll, setBrowseAll] = React.useState(false);
+export function FirmAllCodesSearch({
+  externalFamily,
+  externalQuery,
+}: {
+  externalFamily?: "ALL" | AllCodesFamily;
+  externalQuery?: string;
+} = {}) {
+  const [query, setQuery] = React.useState(externalQuery ?? "");
+  const [family, setFamily] = React.useState<"ALL" | AllCodesFamily>(
+    externalFamily ?? "ALL",
+  );
+  const [browseAll, setBrowseAll] = React.useState(true);
+
+  React.useEffect(() => {
+    if (externalFamily !== undefined) {
+      setFamily(externalFamily);
+      setBrowseAll(true);
+    }
+  }, [externalFamily]);
+
+  React.useEffect(() => {
+    if (externalQuery !== undefined) {
+      setQuery(externalQuery);
+      setBrowseAll(true);
+    }
+  }, [externalQuery]);
 
   const hasActiveFilter = query.trim().length > 0 || family !== "ALL";
   const showResults = hasActiveFilter || browseAll;
@@ -24,48 +46,35 @@ export function FirmAllCodesSearch() {
   return (
     <section
       aria-label="All-Codes Section Search"
-      className="no-print w-full min-w-0 rounded-sm border border-[#B4BCC7] bg-[#FFFEF9] p-4 shadow-sm sm:p-5"
+      className="no-print w-full min-w-0 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 sm:p-6"
     >
-      {/* Navy Header with Brass Hairline Rule */}
-      <div className="border-b-2 border-[#0F172A] pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#7C5B1D]">
-              Firm Registry · Unified Lookup
-            </p>
-            <h2 className="mt-0.5 flex items-center gap-2 font-serif text-xl font-bold text-[#0F172A] sm:text-2xl">
-              <Scale className="h-4 w-4 shrink-0 text-[#B48A3E]" aria-hidden="true" />
-              All-Codes Section Search
-            </h2>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            {showResults ? (
-              <span className="rounded-sm border border-[#B48A3E]/55 bg-[#B48A3E]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7C5B1D]">
-                {results.length} {results.length === 1 ? "result" : "results"}
-              </span>
-            ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3.5">
+        <div className="min-w-0">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2563EB]">
+            Unified Statutory Lookup
+          </p>
+          <h2 className="mt-0.5 flex items-center gap-2 text-lg font-semibold text-[#111827]">
+            <Scale className="h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
+            All-Codes Section Search
+          </h2>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="rounded-full bg-[#EFF4FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#1D4ED8]">
+            {results.length} {results.length === 1 ? "result" : "results"}
+          </span>
+          {hasActiveFilter ? (
             <button
               type="button"
               onClick={() => {
-                if (hasActiveFilter) {
-                  setQuery("");
-                  setFamily("ALL");
-                  setBrowseAll(false);
-                } else {
-                  setBrowseAll((prev) => !prev);
-                }
+                setQuery("");
+                setFamily("ALL");
               }}
-              className="inline-flex min-h-[32px] items-center justify-center whitespace-nowrap rounded-sm border border-[#B4BCC7] bg-[#F5F3EC] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0F172A] transition hover:border-[#0F172A]"
+              className="inline-flex min-h-[32px] items-center justify-center whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#475569] transition hover:border-[#2563EB] hover:text-[#2563EB]"
             >
-              {hasActiveFilter
-                ? "Clear"
-                : browseAll
-                  ? "Collapse"
-                  : "Browse All"}
+              Clear
             </button>
-          </div>
+          ) : null}
         </div>
-        <div className="mt-2 h-px w-full bg-[#B48A3E]/60" aria-hidden="true" />
       </div>
 
       {/* Fast Single Search Input */}
@@ -76,7 +85,7 @@ export function FirmAllCodesSearch() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search section or keyword (e.g. 420, 482, 65B, 138, O7R11, 07R11, bail)..."
-          className="w-full rounded-sm border border-[#B4BCC7] bg-[#F5F3EC] py-2.5 pl-9 pr-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+          className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-2.5 pl-9 pr-3 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
         />
       </div>
 
@@ -89,10 +98,10 @@ export function FirmAllCodesSearch() {
               key={fam}
               type="button"
               onClick={() => setFamily(fam)}
-              className={`inline-flex min-h-[34px] shrink-0 items-center justify-center whitespace-nowrap rounded-sm border px-3 py-1 font-mono text-[10.5px] font-semibold leading-none transition ${
+              className={`inline-flex min-h-[34px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-3 py-1 text-xs font-medium leading-none transition ${
                 active
-                  ? "border-[#0F172A] bg-[#0F172A] text-[#FFFEF9] ring-1 ring-[#B48A3E]/60"
-                  : "border-[#CFD6DF] bg-[#F5F3EC] text-[#475569] hover:border-[#0F172A] hover:text-[#0F172A]"
+                  ? "border-[#2563EB] bg-[#2563EB] text-white"
+                  : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#2563EB] hover:text-[#2563EB]"
               }`}
             >
               {fam === "ALL" ? "All" : fam}
@@ -101,17 +110,9 @@ export function FirmAllCodesSearch() {
         })}
       </div>
 
-      {/* Results (Collapsed when empty on mobile so notice box stays high) */}
-      {!showResults ? (
-        <p className="mt-2.5 text-[11px] text-[#64748B]">
-          Type a section (e.g., <span className="font-mono font-semibold text-[#0F172A]">420</span>,{" "}
-          <span className="font-mono font-semibold text-[#0F172A]">482</span>,{" "}
-          <span className="font-mono font-semibold text-[#0F172A]">07R11</span> /{" "}
-          <span className="font-mono font-semibold text-[#0F172A]">O7R11</span>) or tap a chip above to expand matching cards.
-        </p>
-      ) : results.length === 0 ? (
-        <div className="mt-4 rounded-sm border border-[#CFD6DF] bg-[#F5F3EC] px-4 py-7 text-center">
-          <p className="text-sm font-semibold text-[#0F172A]">
+      {results.length === 0 ? (
+        <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-8 text-center">
+          <p className="text-sm font-semibold text-[#111827]">
             No matching section found — try 420, 482, 138, 226, or &apos;bail&apos;.
           </p>
           <button
@@ -120,7 +121,7 @@ export function FirmAllCodesSearch() {
               setQuery("");
               setFamily("ALL");
             }}
-            className="mt-3 inline-flex min-h-[36px] items-center justify-center whitespace-nowrap rounded-sm border border-[#0F172A] bg-[#FFFEF9] px-3 py-1.5 text-xs font-semibold text-[#0F172A]"
+            className="mt-3 inline-flex min-h-[36px] items-center justify-center whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#111827] hover:border-[#2563EB]"
           >
             Reset Search
           </button>
@@ -130,57 +131,52 @@ export function FirmAllCodesSearch() {
           {results.map((rec) => (
             <article
               key={rec.id}
-              className="flex w-full min-w-0 flex-col justify-between rounded-sm border border-[#CFD6DF] bg-[#F5F3EC] p-4 transition hover:border-[#0F172A]"
+              className="flex w-full min-w-0 flex-col justify-between rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 transition hover:border-[#2563EB]/50"
             >
               <div className="min-w-0">
-                {/* Section Mapping + Act Badge */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs font-bold">
-                    <span className="rounded-sm bg-[#0F172A] px-2 py-0.5 text-[#FFFEF9]">
+                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs font-semibold">
+                    <span className="rounded-md bg-[#2563EB] px-2 py-0.5 text-white">
                       {rec.primaryLabel}
                     </span>
                     {rec.equivalentLabel ? (
                       <>
-                        <span className="text-[#64748B]">↔</span>
-                        <span className="rounded-sm border border-[#B48A3E]/55 bg-[#B48A3E]/12 px-2 py-0.5 text-[#7C5B1D]">
+                        <span className="text-[#94A3B8]">↔</span>
+                        <span className="rounded-md bg-[#EFF4FF] px-2 py-0.5 text-[#1D4ED8]">
                           {rec.equivalentLabel}
                         </span>
                       </>
                     ) : null}
                   </div>
-                  <span className="rounded-sm border border-[#CFD6DF] bg-[#FFFEF9] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#475569]">
+                  <span className="rounded-full bg-[#F8FAFC] px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#475569]">
                     {rec.family}
                   </span>
                 </div>
 
-                {/* Subject */}
-                <h3 className="mt-2 break-words font-serif text-lg font-bold leading-snug text-[#0F172A]">
+                <h3 className="mt-2.5 break-words text-sm font-semibold leading-snug text-[#111827]">
                   {rec.subject}
                 </h3>
 
-                {/* Last Updated Stamp + Court / Bench Tag */}
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-wider">
-                  <span className="rounded-sm border border-[#1E3A8A]/35 bg-[#1E3A8A]/5 px-1.5 py-0.5 font-semibold text-[#1E3A8A]">
+                  <span className="rounded-full bg-[#ECFDF3] px-2 py-0.5 font-semibold text-[#027A48]">
                     LAST UPDATED: {rec.lastUpdated}
                   </span>
-                  <span className="rounded-sm border border-[#0F172A]/20 bg-[#FFFEF9] px-1.5 py-0.5 font-medium text-[#334155]">
+                  <span className="rounded-full bg-[#F8FAFC] px-2 py-0.5 font-medium text-[#475569]">
                     {rec.courtTag}
                   </span>
                 </div>
 
-                {/* Case Synopsis */}
-                <p className="mt-2.5 break-words text-xs leading-relaxed text-[#334155]">
+                <p className="mt-2.5 break-words text-xs leading-relaxed text-[#475569]">
                   {rec.caseSynopsis}
                 </p>
               </div>
 
-              {/* Official Verification Links */}
-              <div className="mt-3.5 flex flex-wrap gap-2 border-t border-[#CFD6DF] pt-3">
+              <div className="mt-3.5 flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-3">
                 <a
                   href={rec.indiaCodeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-sm border border-[#B4BCC7] bg-[#FFFEF9] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#0F172A] transition hover:border-[#0F172A]"
+                  className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#111827] transition hover:border-[#2563EB] hover:text-[#2563EB]"
                 >
                   India Code
                   <ExternalLink className="h-3 w-3" />
@@ -189,7 +185,7 @@ export function FirmAllCodesSearch() {
                   href={rec.kanoonUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-sm border border-[#0F172A]/40 bg-[#0F172A]/5 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#0F172A] transition hover:bg-[#0F172A] hover:text-[#FFFEF9]"
+                  className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-[#EFF4FF] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#1D4ED8] transition hover:bg-[#2563EB] hover:text-white"
                 >
                   Indian Kanoon
                   <ExternalLink className="h-3 w-3" />
@@ -200,13 +196,11 @@ export function FirmAllCodesSearch() {
         </div>
       )}
 
-      {showResults ? (
-        <p className="mt-4 border-t border-[#CFD6DF] pt-3 text-[10.5px] leading-relaxed text-[#64748B]">
-          Synopses are concise statutory/practice summaries only—no verbatim Bare
-          Act text or unverified citations are generated. Always verify official
-          text on India Code and current precedent on Indian Kanoon before filing.
-        </p>
-      ) : null}
+      <p className="mt-4 border-t border-[#E2E8F0] pt-3 text-[11px] leading-relaxed text-[#64748B]">
+        Synopses are concise statutory/practice summaries only—no verbatim Bare
+        Act text or unverified citations are generated. Always verify official
+        text on India Code and current precedent on Indian Kanoon before filing.
+      </p>
     </section>
   );
 }
