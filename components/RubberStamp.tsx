@@ -2,7 +2,13 @@
 
 import * as React from "react";
 
-export type StampVariant = "filed" | "draft" | "verified" | "flagged" | "confirmed";
+export type StampVariant =
+  | "filed"
+  | "citizen"
+  | "draft"
+  | "verified"
+  | "flagged"
+  | "confirmed";
 
 interface RubberStampProps {
   variant: StampVariant;
@@ -18,6 +24,11 @@ const STAMP_COLORS: Record<StampVariant, { ink: string; border: string; bg: stri
     ink: "#1E3A8A",
     border: "rgba(30, 58, 138, 0.72)",
     bg: "rgba(30, 58, 138, 0.04)",
+  },
+  citizen: {
+    ink: "#0F5156",
+    border: "rgba(15, 81, 86, 0.72)",
+    bg: "rgba(15, 81, 86, 0.05)",
   },
   draft: {
     ink: "#991B1B",

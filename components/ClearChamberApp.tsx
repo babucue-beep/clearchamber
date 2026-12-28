@@ -107,6 +107,7 @@ interface TranslationState {
 }
 
 const LANG_STORAGE_KEY = "clearchamber-lang";
+const MODE_STORAGE_KEY = "clearchamber-mode";
 
 const SAMPLE_NOTICES: SampleNotice[] = [
   {
@@ -190,6 +191,8 @@ export function ClearChamberApp({
   initialMode?: ClearChamberMode;
 }) {
   const [mode, setMode] = React.useState<ClearChamberMode>(initialMode);
+  const [showOnboarding, setShowOnboarding] = React.useState(false);
+  const [showCitizenStatutes, setShowCitizenStatutes] = React.useState(false);
   const [activeView, setActiveView] = React.useState<ViewId>("reader");
   const [sidebarOpen, setSidebarOpen] = React.useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -214,6 +217,13 @@ export function ClearChamberApp({
       const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
       if (saved) {
         setLangCode(getCourtLanguage(saved).code);
+      }
+      const savedMode = window.localStorage.getItem(MODE_STORAGE_KEY);
+      if (savedMode === "b2c_citizen" || savedMode === "b2b_firm") {
+        setMode(savedMode);
+        setShowOnboarding(false);
+      } else {
+        setShowOnboarding(true);
       }
     } catch {
       // Ignore storage access errors
@@ -391,7 +401,30 @@ export function ClearChamberApp({
     setDatesAddedToast(false);
   };
 
+  const handleChooseOnboardingMode = (chosenMode: ClearChamberMode) => {
+    try {
+      window.localStorage.setItem(MODE_STORAGE_KEY, chosenMode);
+    } catch {
+      // Ignore storage access errors
+    }
+    setShowOnboarding(false);
+    if (chosenMode !== mode) {
+      handleSwitchMode(chosenMode);
+    } else {
+      setRefId(generateFreshRefId(chosenMode));
+      refreshRegistryTimestamp();
+      setWorkspaceResetKey((prev) => prev + 1);
+    }
+  };
+
   const handleSwitchMode = (nextMode: ClearChamberMode) => {
+    try {
+      window.localStorage.setItem(MODE_STORAGE_KEY, nextMode);
+    } catch {
+      // Ignore storage access errors
+    }
+    setShowOnboarding(false);
+    setShowCitizenStatutes(false);
     if (nextMode === mode) {
       setActiveView("reader");
       return;
@@ -788,9 +821,17 @@ export function ClearChamberApp({
         : "CITIZEN PREP ONLY";
 
   return (
-    <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-[#F2F0EB] text-[#0F172A]">
+    <div
+      data-mode={isFirm ? "firm" : "citizen"}
+      className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-[var(--cc-canvas)] text-[#0F172A] transition-colors duration-200"
+    >
+      {/* Mode-Specific Top Accent Ribbon */}
+      <div
+        className={isFirm ? "cc-ribbon-firm" : "cc-ribbon-citizen"}
+        aria-hidden="true"
+      />
       {/* Top Registry Bar */}
-      <header className="cc-safe-top relative z-20 w-full border-b border-[#D8D3C8] bg-[#FFFEF9]">
+      <header className="cc-safe-top relative z-20 w-full border-b border-[var(--cc-border)] bg-[var(--cc-paper)]">
         <div className="flex h-[68px] items-center justify-between gap-2 px-3 sm:h-[70px] sm:gap-3 sm:px-6">
           {/* Left: Sidebar Toggle + Bespoke Crest Logo */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
@@ -837,8 +878,8 @@ export function ClearChamberApp({
                 onClick={() => handleSwitchMode("b2c_citizen")}
                 className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
                   !isFirm
-                    ? "bg-[#0F172A] text-[#FFFEF9] shadow-sm"
-                    : "text-[#475569] hover:text-[#0F172A]"
+                    ? "bg-[#0F5156] text-white shadow-sm"
+                    : "text-[#475569] hover:text-[#0F5156]"
                 }`}
               >
                 Citizen
@@ -848,7 +889,7 @@ export function ClearChamberApp({
                 onClick={() => handleSwitchMode("b2b_firm")}
                 className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
                   isFirm
-                    ? "bg-[#0F172A] text-[#FFFEF9] shadow-sm"
+                    ? "bg-[#0F172A] text-[#FFFEF9] shadow-sm ring-1 ring-[#B48A3E]/60"
                     : "text-[#475569] hover:text-[#0F172A]"
                 }`}
               >
@@ -1055,13 +1096,23 @@ export function ClearChamberApp({
 
             {/* Dynamic Registry Rubber Stamp Cluster */}
             <div className="flex flex-wrap items-center gap-3">
-              <RubberStamp
-                variant="filed"
-                topLabel="REGISTRY"
-                mainLabel="FILED / RECEIVED"
-                subLabel={registryTimestamp}
-                rotation={-3.5}
-              />
+              {isFirm ? (
+                <RubberStamp
+                  variant="filed"
+                  topLabel="REGISTRY"
+                  mainLabel="FILED / RECEIVED"
+                  subLabel={`REVIEW-GATED · ${registryTimestamp}`}
+                  rotation={-3.5}
+                />
+              ) : (
+                <RubberStamp
+                  variant="citizen"
+                  topLabel="CITIZEN PREP"
+                  mainLabel="SELF-HELP BRIEF"
+                  subLabel={registryTimestamp}
+                  rotation={-3}
+                />
+              )}
               {result ? (
                 <RubberStamp
                   variant={statusStampVariant}
@@ -1100,6 +1151,80 @@ export function ClearChamberApp({
             </span>
           </div>
 
+          {/* First-Load Onboarding Selector (shown until a mode is saved in localStorage) */}
+          {showOnboarding ? (
+            <section
+              aria-label="Choose your workspace"
+              className="no-print cc-sheet-reset mb-6 rounded-xl border border-[#C9C4B8] bg-white p-5 shadow-sm sm:p-6"
+            >
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#64748B]">
+                    Welcome to ClearChamber
+                  </p>
+                  <h2 className="mt-0.5 font-serif text-2xl font-bold text-[#0F172A]">
+                    Select your workspace to begin
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleChooseOnboardingMode(mode)}
+                  className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] underline underline-offset-4 hover:text-[#0F172A]"
+                >
+                  Dismiss
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {/* Card 1: Citizen */}
+                <div className="flex flex-col justify-between rounded-xl border-2 border-[#0F5156]/25 bg-[#F7F6F2] p-5 transition hover:border-[#0F5156]">
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0F5156]">
+                      Citizen Desk · Self-Help
+                    </p>
+                    <h3 className="mt-1.5 font-serif text-xl font-bold text-[#0F172A]">
+                      I received a legal notice
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                      Get a plain-English summary, key dates, and find counsel
+                      for your court.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleChooseOnboardingMode("b2c_citizen")}
+                    className="mt-5 inline-flex items-center justify-center rounded-lg bg-[#0F5156] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0B3E42]"
+                  >
+                    Open Citizen Desk
+                  </button>
+                </div>
+
+                {/* Card 2: Firm / Advocate */}
+                <div className="flex flex-col justify-between rounded-sm border-2 border-[#0F172A]/25 bg-[#FFFEF9] p-5 transition hover:border-[#0F172A]">
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7C5B1D]">
+                      Firm Registry · B2B Triage
+                    </p>
+                    <h3 className="mt-1.5 font-serif text-xl font-bold text-[#0F172A]">
+                      I&apos;m an advocate or chamber
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                      Triage notices with BNS/BNSS/BSA crosswalks, India Code
+                      links, and review-gated exports.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleChooseOnboardingMode("b2b_firm")}
+                    className="mt-5 inline-flex items-center justify-center rounded-sm bg-[#0F172A] px-4 py-2.5 text-sm font-semibold text-[#FFFEF9] ring-1 ring-[#B48A3E]/60 transition hover:bg-[#1E293B]"
+                  >
+                    Open Firm Registry
+                  </button>
+                </div>
+              </div>
+            </section>
+          ) : null}
+
           {/* Mode Switch Confirmation Toast */}
           {modeToast ? (
             <div
@@ -1120,11 +1245,21 @@ export function ClearChamberApp({
           {/* VIEW 1: NOTICE READER */}
           {activeView === "reader" ? (
             <div key={workspaceResetKey} className="cc-sheet-reset space-y-6">
-              <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+              <div
+                className={
+                  isFirm
+                    ? "grid grid-cols-1 gap-5 xl:grid-cols-12"
+                    : "mx-auto grid max-w-3xl grid-cols-1 gap-6"
+                }
+              >
                 {/* Left Input Filing Card */}
                 <form
                   onSubmit={handleAnalyzeSubmit}
-                  className="no-print flex min-w-0 flex-col rounded-xl border border-[#D8D3C8] bg-[#FFFEF9] p-4 shadow-[0_2px_12px_rgba(15,23,42,0.05)] sm:p-6 xl:col-span-5"
+                  className={`no-print cc-mode-card flex min-w-0 flex-col border shadow-[0_2px_12px_rgba(15,23,42,0.05)] ${
+                    isFirm
+                      ? "rounded-sm p-4 sm:p-5 xl:col-span-5"
+                      : "rounded-xl p-5 sm:p-7"
+                  }`}
                 >
                   <div className="legal-rule-bottom flex items-baseline justify-between gap-2 pb-3">
                     <label
@@ -1175,7 +1310,9 @@ export function ClearChamberApp({
                     <button
                       type="submit"
                       disabled={!input.trim() || simLoading}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#0F172A] px-5 py-2.5 text-sm font-semibold text-[#FFFEF9] transition hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:opacity-40"
+                      className={`cc-mode-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                        isFirm ? "rounded-sm" : "rounded-lg"
+                      }`}
                     >
                       {simLoading ? (
                         <Loader2
@@ -1185,7 +1322,11 @@ export function ClearChamberApp({
                       ) : (
                         <FileSearch className="h-4 w-4" aria-hidden="true" />
                       )}
-                      {simLoading ? ui.analyzing : ui.analyzeNotice}
+                      {simLoading
+                        ? ui.analyzing
+                        : isFirm
+                          ? "Triage & Map Statutes"
+                          : "Explain My Notice"}
                     </button>
                   </div>
 
@@ -1220,7 +1361,11 @@ export function ClearChamberApp({
                 {/* Right Court Filing Output Sheet */}
                 <div
                   ref={outputPanelRef}
-                  className="print-brief-sheet legal-margin-sheet scroll-mt-4 flex min-w-0 flex-col rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] py-5 pl-7 pr-4 shadow-[0_2px_16px_rgba(15,23,42,0.06)] sm:py-6 sm:pl-12 sm:pr-6 xl:col-span-7"
+                  className={`print-brief-sheet cc-mode-card scroll-mt-4 flex min-w-0 flex-col border shadow-[0_2px_16px_rgba(15,23,42,0.06)] ${
+                    isFirm
+                      ? "legal-margin-sheet rounded-sm py-5 pl-7 pr-4 sm:py-6 sm:pl-12 sm:pr-6 xl:col-span-7"
+                      : "rounded-xl p-5 sm:p-7"
+                  }`}
                 >
                   {/* Print-Only Formal Crest Header */}
                   <div className="print-only-header legal-rule-bottom mb-4 hidden items-center justify-between pb-4">
@@ -1468,81 +1613,107 @@ export function ClearChamberApp({
 
                       {/* Detected Statutes & Authority Links */}
                       <section className="legal-rule-top pt-5">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="font-serif text-lg font-bold text-[#0F172A]">
-                            III. Detected Statutes &amp; Authority Links
-                          </h3>
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
-                            {detectedLaws.length} citation
-                            {detectedLaws.length === 1 ? "" : "s"} matched
-                          </span>
-                        </div>
-
-                        {detectedLaws.length > 0 ? (
-                          <div className="mt-3 space-y-2.5">
-                            {detectedLaws.map((law) => (
-                              <div
-                                key={law.id}
-                                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D8D3C8] bg-[#F8F6F0] px-3.5 py-2.5"
-                              >
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span className="rounded bg-[#0F172A] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#FFFEF9]">
-                                      {law.sectionLabel}
-                                    </span>
-                                    {law.equivalentLabel ? (
-                                      <span className="rounded border border-[#B48A3E]/55 bg-[#B48A3E]/10 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#7C5B1D]">
-                                        {law.equivalentLabel}
-                                      </span>
-                                    ) : null}
-                                    <span className="font-mono text-[9.5px] uppercase tracking-wider text-[#64748B]">
-                                      {law.family}
-                                    </span>
-                                  </div>
-                                  {law.subject ? (
-                                    <p className="mt-1 text-xs text-[#475569]">
-                                      {law.subject}
-                                    </p>
-                                  ) : null}
-                                </div>
-
-                                <div className="no-print flex shrink-0 items-center gap-1.5">
-                                  <a
-                                    href={law.indiaCodeUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 rounded border border-[#C9C4B8] bg-[#FFFEF9] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#0F172A] transition hover:border-[#0F172A]"
-                                  >
-                                    India Code
-                                    <ExternalLink className="h-3 w-3" />
-                                  </a>
-                                  <a
-                                    href={law.kanoonUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 rounded border border-[#1E3A5F]/40 bg-[#1E3A5F]/5 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#1E3A5F] transition hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
-                                  >
-                                    Case Law
-                                    <ExternalLink className="h-3 w-3" />
-                                  </a>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] px-3.5 py-2.5 text-xs text-[#64748B]">
-                            <span>
-                              No explicit Indian statute citations (e.g., Sec 420
-                              IPC, Sec 482 CrPC, Art 226) detected yet.
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+                              III. Detected Statutes &amp; Authority Links
+                            </h3>
+                            <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                              {detectedLaws.length} citation
+                              {detectedLaws.length === 1 ? "" : "s"} matched
                             </span>
+                          </div>
+
+                          {!isFirm ? (
                             <button
                               type="button"
-                              onClick={() => setActiveView("laws")}
-                              className="no-print font-semibold text-[#1E3A5F] underline underline-offset-4 hover:text-[#0F172A]"
+                              onClick={() =>
+                                setShowCitizenStatutes((prev) => !prev)
+                              }
+                              className="no-print rounded-lg border border-[#0F5156]/40 bg-[#0F5156]/5 px-3 py-1.5 font-mono text-[10.5px] font-semibold text-[#0F5156] transition hover:bg-[#0F5156] hover:text-white"
                             >
-                              Open Law Reference
+                              {showCitizenStatutes
+                                ? "Hide Law Sections"
+                                : "Show Law Sections"}
                             </button>
-                          </div>
+                          ) : null}
+                        </div>
+
+                        {isFirm || showCitizenStatutes ? (
+                          detectedLaws.length > 0 ? (
+                            <div className="mt-3 space-y-2.5">
+                              {detectedLaws.map((law) => (
+                                <div
+                                  key={law.id}
+                                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D8D3C8] bg-[#F8F6F0] px-3.5 py-2.5"
+                                >
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="rounded bg-[#0F172A] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#FFFEF9]">
+                                        {law.sectionLabel}
+                                      </span>
+                                      {law.equivalentLabel ? (
+                                        <span className="rounded border border-[#B48A3E]/55 bg-[#B48A3E]/10 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#7C5B1D]">
+                                          {law.equivalentLabel}
+                                        </span>
+                                      ) : null}
+                                      <span className="font-mono text-[9.5px] uppercase tracking-wider text-[#64748B]">
+                                        {law.family}
+                                      </span>
+                                    </div>
+                                    {law.subject ? (
+                                      <p className="mt-1 text-xs text-[#475569]">
+                                        {law.subject}
+                                      </p>
+                                    ) : null}
+                                  </div>
+
+                                  <div className="no-print flex shrink-0 items-center gap-1.5">
+                                    <a
+                                      href={law.indiaCodeUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 rounded border border-[#C9C4B8] bg-[#FFFEF9] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#0F172A] transition hover:border-[#0F172A]"
+                                    >
+                                      India Code
+                                      <ExternalLink className="h-3 w-3" />
+                                    </a>
+                                    <a
+                                      href={law.kanoonUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 rounded border border-[#1E3A5F]/40 bg-[#1E3A5F]/5 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#1E3A5F] transition hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
+                                    >
+                                      Case Law
+                                      <ExternalLink className="h-3 w-3" />
+                                    </a>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] px-3.5 py-2.5 text-xs text-[#64748B]">
+                              <span>
+                                No explicit Indian statute citations (e.g., Sec
+                                420 IPC, Sec 482 CrPC, Art 226) detected yet.
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setActiveView("laws")}
+                                className="no-print font-semibold text-[#1E3A5F] underline underline-offset-4 hover:text-[#0F172A]"
+                              >
+                                Open Law Reference
+                              </button>
+                            </div>
+                          )
+                        ) : (
+                          <p className="mt-2 text-xs text-[#64748B]">
+                            Kept collapsed for easier reading. Click{" "}
+                            <strong className="text-[#0F5156]">
+                              Show Law Sections
+                            </strong>{" "}
+                            to view BNS/BNSS/BSA crosswalks and official links.
+                          </p>
                         )}
 
                         <p className="mt-2.5 text-[10.5px] leading-relaxed text-[#64748B]">
