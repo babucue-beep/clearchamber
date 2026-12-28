@@ -15,6 +15,7 @@ import {
   FileText,
   Flag,
   Info,
+  Languages,
   Loader2,
   Menu,
   PanelLeftClose,
@@ -42,6 +43,13 @@ import {
   extractIndianLaws,
   type DetectedLawReference,
 } from "@/lib/indianLaws";
+import {
+  DEFAULT_LANGUAGE_CODE,
+  getCourtLanguage,
+  getUiLabels,
+  type CourtLanguage,
+} from "@/lib/indianLanguages";
+import { LanguagePicker } from "@/components/LanguagePicker";
 import {
   ClearChamberCrest,
   ClearChamberLogo,
@@ -75,6 +83,18 @@ interface SimulationOutline {
   defense: string[];
   bench: string[];
 }
+
+interface TranslationState {
+  mode: "translated" | "fallback";
+  targetLanguage: string;
+  targetCode: string;
+  dir: "ltr" | "rtl";
+  translatedText?: string;
+  message?: string;
+  googleTranslateUrl: string;
+}
+
+const LANG_STORAGE_KEY = "clearchamber-lang";
 
 const SAMPLE_NOTICES: SampleNotice[] = [
   {
@@ -147,6 +167,36 @@ export function ClearChamberApp({
   const [analysisError, setAnalysisError] = React.useState<string | null>(null);
   const [lastUpdatedFlash, setLastUpdatedFlash] = React.useState<string | null>(null);
   const outputPanelRef = React.useRef<HTMLDivElement | null>(null);
+
+  const [langCode, setLangCode] = React.useState<string>(DEFAULT_LANGUAGE_CODE);
+  const [translation, setTranslation] = React.useState<TranslationState | null>(null);
+  const [translating, setTranslating] = React.useState(false);
+  const [copiedTranslation, setCopiedTranslation] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved) {
+        setLangCode(getCourtLanguage(saved).code);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const activeLang = getCourtLanguage(langCode);
+  const ui = getUiLabels(activeLang.code);
+
+  const handleSelectLanguage = (lang: CourtLanguage) => {
+    setLangCode(lang.code);
+    setTranslation(null);
+    setCopiedTranslation(false);
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, lang.code);
+    } catch {
+      // Ignore storage access errors
+    }
+  };
 
   const [lawSearch, setLawSearch] = React.useState("");
   const [lawFamilyFilter, setLawFamilyFilter] = React.useState<
@@ -286,6 +336,8 @@ export function ClearChamberApp({
     setInput("");
     setResult(null);
     setDetectedLaws([]);
+    setTranslation(null);
+    setCopiedTranslation(false);
     setAnalysisError(null);
     setLastUpdatedFlash(null);
     setRefId(mode === "b2b_firm" ? "CC-2026-FRM-DRAFT" : "CC-2026-CTZ-DRAFT");
@@ -437,6 +489,70 @@ export function ClearChamberApp({
     setChecklist((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const handleTranslateBrief = async () => {
+    if (!result) return;
+    setTranslating(true);
+    setCopiedTranslation(false);
+    const sourceText = [
+      result.plain_summary,
+      ...(result.next_vaidha
+        ? [`Next Hearing Date (Vaidha): ${result.next_vaidha.date_text}`]
+        : []),
+      ...result.action_checklist.map((step) => `- ${step}`),
+    ].join("\n");
+
+    const fallbackGoogleUrl = `https://translate.google.com/?sl=auto&tl=${encodeURIComponent(activeLang.googleCode)}&text=${encodeURIComponent(sourceText.slice(0, 4200))}&op=translate`;
+
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: sourceText,
+          targetLanguage: activeLang.englishName,
+          targetCode: activeLang.code,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as TranslationState;
+        setTranslation(data);
+      } else {
+        setTranslation({
+          mode: "fallback",
+          targetLanguage: activeLang.englishName,
+          targetCode: activeLang.code,
+          dir: activeLang.dir,
+          message:
+            "Translation endpoint returned an error. Use the one-click Google Translate link below instead.",
+          googleTranslateUrl: fallbackGoogleUrl,
+        });
+      }
+    } catch {
+      setTranslation({
+        mode: "fallback",
+        targetLanguage: activeLang.englishName,
+        targetCode: activeLang.code,
+        dir: activeLang.dir,
+        message:
+          "Could not reach /api/translate. Use the one-click Google Translate link below for instant translation.",
+        googleTranslateUrl: fallbackGoogleUrl,
+      });
+    } finally {
+      setTranslating(false);
+    }
+  };
+
+  const handleCopyTranslation = async () => {
+    if (!translation?.translatedText) return;
+    try {
+      await navigator.clipboard.writeText(translation.translatedText);
+      setCopiedTranslation(true);
+      window.setTimeout(() => setCopiedTranslation(false), 2000);
+    } catch {
+      setCopiedTranslation(false);
+    }
+  };
+
   const navItems: Array<{
     id: ViewId | "firm-toggle";
     label: string;
@@ -447,7 +563,7 @@ export function ClearChamberApp({
   }> = [
     {
       id: "reader",
-      label: "Notice Reader",
+      label: ui.navReader,
       icon: FileSearch,
       active: activeView === "reader",
       onClick: () => {
@@ -457,7 +573,7 @@ export function ClearChamberApp({
     },
     {
       id: "samples",
-      label: "Sample Notices",
+      label: ui.navSamples,
       icon: FileText,
       badge: `${SAMPLE_NOTICES.length}`,
       active: activeView === "samples",
@@ -468,7 +584,7 @@ export function ClearChamberApp({
     },
     {
       id: "checklist",
-      label: "Next-Date Checklist",
+      label: ui.navChecklist,
       icon: CalendarClock,
       badge: `${completedCount}/${checklist.length}`,
       active: activeView === "checklist",
@@ -479,7 +595,7 @@ export function ClearChamberApp({
     },
     {
       id: "laws",
-      label: "Law Reference",
+      label: ui.navLaws,
       icon: BookOpen,
       badge: `${CROSSWALK_ENTRIES.length}`,
       active: activeView === "laws",
@@ -490,7 +606,7 @@ export function ClearChamberApp({
     },
     {
       id: "firm-toggle",
-      label: "Firm Mode",
+      label: ui.navFirm,
       icon: Briefcase,
       badge: isFirm ? "ON" : "OFF",
       active: isFirm,
@@ -501,7 +617,7 @@ export function ClearChamberApp({
     },
     {
       id: "export",
-      label: "Review-Gated Export",
+      label: ui.navExport,
       icon: ShieldCheck,
       active: activeView === "export",
       onClick: () => {
@@ -568,7 +684,7 @@ export function ClearChamberApp({
               onClick={() => setActiveView("reader")}
               className="text-left focus:outline-none"
             >
-              <ClearChamberLogo size="md" />
+              <ClearChamberLogo size="md" subtitle={ui.subtitle} />
             </button>
           </div>
 
@@ -609,15 +725,19 @@ export function ClearChamberApp({
             </span>
           </div>
 
-          {/* Right: Actions */}
+          {/* Right: Language Registry + Actions */}
           <div className="flex items-center gap-2">
+            <LanguagePicker
+              activeLanguage={activeLang}
+              onSelect={handleSelectLanguage}
+            />
             <button
               type="button"
               onClick={() => handleLoadSample()}
               className="hidden items-center gap-1.5 rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#F8F6F0] sm:inline-flex"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#B48A3E]" aria-hidden="true" />
-              Load Sample
+              {ui.loadSample}
             </button>
             <button
               type="button"
@@ -625,7 +745,7 @@ export function ClearChamberApp({
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8D3C8] bg-[#FFFEF9] px-3 py-1.5 text-xs font-medium text-[#475569] transition hover:border-[#0F172A] hover:text-[#0F172A]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Clear / Reset</span>
+              <span className="hidden sm:inline">{ui.clear}</span>
             </button>
           </div>
         </div>
@@ -883,7 +1003,7 @@ export function ClearChamberApp({
                         onClick={() => handleLoadSample()}
                         className="rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3 py-2 text-xs font-semibold text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#F8F6F0]"
                       >
-                        Load Sample
+                        {ui.loadSample}
                       </button>
                       {input ? (
                         <button
@@ -891,7 +1011,7 @@ export function ClearChamberApp({
                           onClick={handleReset}
                           className="rounded-lg px-2.5 py-2 text-xs font-medium text-[#64748B] transition hover:text-[#0F172A]"
                         >
-                          Clear
+                          {ui.clear}
                         </button>
                       ) : null}
                     </div>
@@ -909,7 +1029,7 @@ export function ClearChamberApp({
                       ) : (
                         <FileSearch className="h-4 w-4" aria-hidden="true" />
                       )}
-                      {simLoading ? "Analyzing..." : "Analyze Notice"}
+                      {simLoading ? ui.analyzing : ui.analyzeNotice}
                     </button>
                   </div>
 
@@ -970,6 +1090,10 @@ export function ClearChamberApp({
                         {isFirm ? "FIRM (B2B)" : "CITIZEN"}
                       </span>
                       <span>
+                        <strong className="text-[#0F172A]">LANG:</strong>{" "}
+                        {activeLang.code.toUpperCase()} · {activeLang.nativeName}
+                      </span>
+                      <span>
                         <strong className="text-[#0F172A]">REF:</strong> {refId}
                       </span>
                     </div>
@@ -1025,6 +1149,94 @@ export function ClearChamberApp({
                       <p className="rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] p-4 text-sm leading-relaxed text-[#0F172A]">
                         {result.plain_summary}
                       </p>
+
+                      {/* Integrated Brief Translator */}
+                      <div className="no-print space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            disabled={translating}
+                            onClick={() => void handleTranslateBrief()}
+                            className="inline-flex items-center gap-2 rounded-lg border border-[#1E3A5F]/45 bg-[#FFFEF9] px-3.5 py-2 text-xs font-semibold text-[#1E3A5F] transition hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white disabled:opacity-60"
+                          >
+                            {translating ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Languages className="h-3.5 w-3.5" />
+                            )}
+                            {translating
+                              ? `Translating to ${activeLang.englishName}...`
+                              : `Translate Brief → ${activeLang.englishName}`}
+                          </button>
+                          <span className="font-mono text-[10px] text-[#64748B]">
+                            Preserves Sec / Art / Dates verbatim
+                          </span>
+                        </div>
+
+                        {translation ? (
+                          <div className="rounded-xl border border-[#C9C4B8] bg-[#F8F6F0] p-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DFD7] pb-2">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0F172A]">
+                                  {translation.targetCode.toUpperCase()} ·{" "}
+                                  {translation.targetLanguage}
+                                </span>
+                                <span className="rounded-full border border-[#92400E]/40 bg-[#92400E]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#92400E]">
+                                  Re-verify with Advocate
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                {translation.translatedText ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleCopyTranslation()}
+                                    className="inline-flex items-center gap-1 rounded border border-[#C9C4B8] bg-[#FFFEF9] px-2 py-1 font-mono text-[10px] font-semibold text-[#0F172A] hover:border-[#0F172A]"
+                                  >
+                                    {copiedTranslation ? (
+                                      <Check className="h-3 w-3 text-[#166534]" />
+                                    ) : (
+                                      <ClipboardCopy className="h-3 w-3" />
+                                    )}
+                                    {copiedTranslation ? "Copied" : "Copy Translation"}
+                                  </button>
+                                ) : null}
+                                <a
+                                  href={translation.googleTranslateUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded border border-[#1E3A5F]/40 bg-[#FFFEF9] px-2 py-1 font-mono text-[10px] font-semibold text-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
+                                >
+                                  Google Translate
+                                  <ExternalLink className="h-3 w-3" />
+                                </a>
+                              </div>
+                            </div>
+
+                            {translation.mode === "translated" &&
+                            translation.translatedText ? (
+                              <p
+                                dir={translation.dir}
+                                className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#0F172A]"
+                              >
+                                {translation.translatedText}
+                              </p>
+                            ) : (
+                              <div className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#475569]">
+                                <p>{translation.message}</p>
+                                <a
+                                  href={translation.googleTranslateUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-[#FFFEF9] transition hover:bg-[#1E293B]"
+                                >
+                                  Translate via Google Translate
+                                  <ExternalLink className="h-3.5 w-3.5" />
+                                </a>
+                              </div>
+                            )}
+                          </div>
+                        ) : null}
+                      </div>
 
                       {/* Flagged Jargon Pills */}
                       <section>
@@ -1797,6 +2009,10 @@ export function ClearChamberApp({
                           <strong className="text-[#0F172A]">PACK:</strong>{" "}
                           {result.pack_id}
                         </span>
+                        <span>
+                          <strong className="text-[#0F172A]">LANG:</strong>{" "}
+                          {activeLang.code.toUpperCase()} · {activeLang.nativeName}
+                        </span>
                       </div>
                     </div>
 
@@ -1874,11 +2090,9 @@ export function ClearChamberApp({
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-[#64748B] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p className="max-w-4xl leading-relaxed">
             <strong className="font-semibold text-[#0F172A]">
-              Legal Disclaimer:
+              {ui.disclaimerPrefix}
             </strong>{" "}
-            ClearChamber provides plain-English notice preparation and workflow
-            assistance only—not legal advice. Outputs should be reviewed by a
-            qualified advocate before court filing.
+            {ui.disclaimerBody}
           </p>
           <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#64748B]">
             CC · ClearChamber
