@@ -1,13 +1,20 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-serif: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-sans), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
 :root {
-  --cc-canvas: #f4f6f9;
-  --cc-surface: #ffffff;
-  --cc-surface-muted: #f8fafc;
-  --cc-border: #e2e8f0;
-  --cc-border-strong: #cbd5e1;
+  --cc-canvas: #f2f0eb;
+  --cc-paper: #fffef9;
+  --cc-paper-muted: #f8f6f0;
+  --cc-border: #e2dfd7;
+  --cc-border-strong: #c9c4b8;
   --cc-navy: #0f172a;
   --cc-navy-hover: #1e293b;
+  --cc-brass: #b48a3e;
   --cc-slate: #475569;
   --cc-slate-muted: #64748b;
   --cc-accent: #1e3a5f;
@@ -19,7 +26,56 @@ body {
   color: var(--cc-navy);
 }
 
-/* Crisp print stylesheet for Export / Print Brief */
+/* Authentic court-filing double-line rules */
+.legal-rule-top {
+  border-top: 3px double rgba(15, 23, 42, 0.72);
+}
+
+.legal-rule-bottom {
+  border-bottom: 3px double rgba(15, 23, 42, 0.72);
+}
+
+.legal-header-rule {
+  position: relative;
+  border-top: 2px solid #0f172a;
+  border-bottom: 1px solid #0f172a;
+}
+
+.legal-header-rule::before {
+  content: "";
+  display: block;
+  height: 1px;
+  background-color: rgba(15, 23, 42, 0.25);
+  margin-top: 2px;
+}
+
+/* Subtle left-margin legal-pad / filing-sheet hairline */
+.legal-margin-sheet {
+  position: relative;
+  background-color: var(--cc-paper);
+  background-image: linear-gradient(
+    to right,
+    transparent 0,
+    transparent 2.15rem,
+    rgba(153, 27, 27, 0.14) 2.15rem,
+    rgba(153, 27, 27, 0.14) 2.22rem,
+    transparent 2.22rem
+  );
+}
+
+/* Slight tactile ink grain on rubber stamps */
+.rubber-stamp {
+  mix-blend-mode: multiply;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  filter: contrast(1.04);
+}
+
+/* Print-ready A4 Court Brief styling */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
 @media print {
   aside,
   header,
@@ -28,10 +84,30 @@ body {
     display: none !important;
   }
 
+  html,
   body,
   main {
     background: #ffffff !important;
+    color: #0f172a !important;
     padding: 0 !important;
     margin: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .print-brief-sheet {
+    border: 1px solid #0f172a !important;
+    box-shadow: none !important;
+    background: #fffef9 !important;
+    padding: 20px !important;
+    break-inside: avoid;
+  }
+
+  .print-only-header {
+    display: flex !important;
+  }
+
+  .rubber-stamp {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
