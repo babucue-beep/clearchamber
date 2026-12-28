@@ -3,12 +3,14 @@
 import * as React from "react";
 import {
   AlertCircle,
+  BookOpen,
   Briefcase,
   CalendarClock,
   Check,
   CheckCircle2,
   ClipboardCopy,
   Download,
+  ExternalLink,
   FileSearch,
   FileText,
   Flag,
@@ -20,6 +22,7 @@ import {
   Printer,
   RotateCcw,
   Scale,
+  Search,
   ShieldCheck,
   Sparkles,
   Trash2,
@@ -31,6 +34,14 @@ import {
   type JargonDetectionResult,
 } from "@/lib/jargon_matcher";
 import {
+  CROSSWALK_ENTRIES,
+  ECOURTS_URL,
+  INDIA_CODE_HOME,
+  INDIAN_KANOON_HOME,
+  extractIndianLaws,
+  type DetectedLawReference,
+} from "@/lib/indianLaws";
+import {
   ClearChamberCrest,
   ClearChamberLogo,
 } from "@/components/ClearChamberCrest";
@@ -39,7 +50,7 @@ import {
   useRegistryTimestamp,
 } from "@/components/RubberStamp";
 
-type ViewId = "reader" | "samples" | "checklist" | "export";
+type ViewId = "reader" | "samples" | "checklist" | "laws" | "export";
 
 interface SampleNotice {
   id: string;
@@ -95,6 +106,16 @@ const SAMPLE_NOTICES: SampleNotice[] = [
       "Short court SMS alert for an interlocutory application and caveat petition hearing.",
     text: "Case Alert: Caveat petition u/s 148A CPC recorded. Interlocutory application seeking interim stay order listed on 10/01/2027 (next vaidha). Keep prior notice copies, payment receipts, and affidavit ready for bench verification.",
   },
+  {
+    id: "hc-quashing",
+    docketCode: "DKT-HC-04",
+    category: "Legal Notice",
+    title: "High Court Quashing & Writ Brief (BNS/BNSS/BSA)",
+    tag: "HC / Criminal",
+    summary:
+      "Tests instant IPC↔BNS, CrPC↔BNSS, IEA↔BSA crosswalks plus Article 226 & CPC authority links.",
+    text: "Petition filed u/s 482 CrPC read with Article 226 seeking quashing of FIR registered under Sec 420 IPC and Sec 120B IPC. Electronic WhatsApp exhibits require Sec 65B IEA certificate. Related civil suit pending rejection application under Order 7 Rule 11 CPC. Matter adjourned to 22/01/2027 (next vaidha).",
+  },
 ];
 
 function computeRefId(text: string, mode: ClearChamberMode): string {
@@ -118,9 +139,15 @@ export function ClearChamberApp({
 
   const [input, setInput] = React.useState("");
   const [result, setResult] = React.useState<JargonDetectionResult | null>(null);
+  const [detectedLaws, setDetectedLaws] = React.useState<DetectedLawReference[]>([]);
   const [refId, setRefId] = React.useState<string>("CC-2026-CTZ-DRAFT");
   const [simulation, setSimulation] = React.useState<SimulationOutline | null>(null);
   const [simLoading, setSimLoading] = React.useState(false);
+
+  const [lawSearch, setLawSearch] = React.useState("");
+  const [lawFamilyFilter, setLawFamilyFilter] = React.useState<
+    "ALL" | "BNS / IPC" | "BNSS / CrPC" | "BSA / IEA"
+  >("ALL");
 
   const [selectedJargonTerm, setSelectedJargonTerm] = React.useState<string | null>(null);
   const [flaggedForReview, setFlaggedForReview] = React.useState(false);
@@ -161,6 +188,7 @@ export function ClearChamberApp({
 
       const localResult = detectJargon(trimmed);
       setResult(localResult);
+      setDetectedLaws(extractIndianLaws(trimmed));
       setRefId(computeRefId(trimmed, targetMode));
       setSelectedJargonTerm(localResult.matches[0]?.term ?? null);
       setReviewConfirmed(false);
@@ -204,6 +232,7 @@ export function ClearChamberApp({
   const handleReset = () => {
     setInput("");
     setResult(null);
+    setDetectedLaws([]);
     setRefId(mode === "b2b_firm" ? "CC-2026-FRM-DRAFT" : "CC-2026-CTZ-DRAFT");
     setSimulation(null);
     setSelectedJargonTerm(null);
@@ -390,6 +419,17 @@ export function ClearChamberApp({
       active: activeView === "checklist",
       onClick: () => {
         setActiveView("checklist");
+        setMobileMenuOpen(false);
+      },
+    },
+    {
+      id: "laws",
+      label: "Law Reference",
+      icon: BookOpen,
+      badge: `${CROSSWALK_ENTRIES.length}`,
+      active: activeView === "laws",
+      onClick: () => {
+        setActiveView("laws");
         setMobileMenuOpen(false);
       },
     },
@@ -693,7 +733,9 @@ export function ClearChamberApp({
                     ? "Sample Notices Library"
                     : activeView === "checklist"
                       ? "Next-Date Action Checklist"
-                      : "Review-Gated Brief & Export"}
+                      : activeView === "laws"
+                        ? "Law Reference & Crosswalk"
+                        : "Review-Gated Brief & Export"}
               </h1>
             </div>
 
@@ -962,6 +1004,93 @@ export function ClearChamberApp({
                             this text.
                           </p>
                         )}
+                      </section>
+
+                      {/* Detected Statutes & Authority Links */}
+                      <section className="legal-rule-top pt-5">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+                            III. Detected Statutes &amp; Authority Links
+                          </h3>
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                            {detectedLaws.length} citation
+                            {detectedLaws.length === 1 ? "" : "s"} matched
+                          </span>
+                        </div>
+
+                        {detectedLaws.length > 0 ? (
+                          <div className="mt-3 space-y-2.5">
+                            {detectedLaws.map((law) => (
+                              <div
+                                key={law.id}
+                                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D8D3C8] bg-[#F8F6F0] px-3.5 py-2.5"
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="rounded bg-[#0F172A] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#FFFEF9]">
+                                      {law.sectionLabel}
+                                    </span>
+                                    {law.equivalentLabel ? (
+                                      <span className="rounded border border-[#B48A3E]/55 bg-[#B48A3E]/10 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#7C5B1D]">
+                                        {law.equivalentLabel}
+                                      </span>
+                                    ) : null}
+                                    <span className="font-mono text-[9.5px] uppercase tracking-wider text-[#64748B]">
+                                      {law.family}
+                                    </span>
+                                  </div>
+                                  {law.subject ? (
+                                    <p className="mt-1 text-xs text-[#475569]">
+                                      {law.subject}
+                                    </p>
+                                  ) : null}
+                                </div>
+
+                                <div className="no-print flex shrink-0 items-center gap-1.5">
+                                  <a
+                                    href={law.indiaCodeUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 rounded border border-[#C9C4B8] bg-[#FFFEF9] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#0F172A] transition hover:border-[#0F172A]"
+                                  >
+                                    India Code
+                                    <ExternalLink className="h-3 w-3" />
+                                  </a>
+                                  <a
+                                    href={law.kanoonUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 rounded border border-[#1E3A5F]/40 bg-[#1E3A5F]/5 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#1E3A5F] transition hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
+                                  >
+                                    Case Law
+                                    <ExternalLink className="h-3 w-3" />
+                                  </a>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] px-3.5 py-2.5 text-xs text-[#64748B]">
+                            <span>
+                              No explicit Indian statute citations (e.g., Sec 420
+                              IPC, Sec 482 CrPC, Art 226) detected yet.
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setActiveView("laws")}
+                              className="no-print font-semibold text-[#1E3A5F] underline underline-offset-4 hover:text-[#0F172A]"
+                            >
+                              Open Law Reference
+                            </button>
+                          </div>
+                        )}
+
+                        <p className="mt-2.5 text-[10.5px] leading-relaxed text-[#64748B]">
+                          Reference links point to official external sources
+                          (India Code / eCourts / Indian Kanoon). Always verify
+                          verbatim statutory text and current precedent before
+                          filing.
+                        </p>
                       </section>
 
                       {/* Key Dates & Suggested Next Steps */}
@@ -1269,7 +1398,192 @@ export function ClearChamberApp({
             </div>
           ) : null}
 
-          {/* VIEW 4: REVIEW-GATED EXPORT / FORMAL A4 BRIEF */}
+          {/* VIEW 4: LAW REFERENCE & BNS/BNSS/BSA CROSSWALK */}
+          {activeView === "laws" ? (
+            <div className="space-y-6">
+              {/* Quick Official Court & Bare Act Portal Links */}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <a
+                  href={ECOURTS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="legal-rule-top flex items-center justify-between gap-3 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-5 shadow-sm transition hover:border-[#0F172A]"
+                >
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A]">
+                      Official Portal
+                    </p>
+                    <h2 className="mt-1 font-serif text-xl font-bold text-[#0F172A]">
+                      eCourts Services
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#64748B]">
+                      Case status, cause lists &amp; High Court orders
+                    </p>
+                  </div>
+                  <ExternalLink className="h-4 w-4 shrink-0 text-[#0F172A]" />
+                </a>
+
+                <a
+                  href={INDIA_CODE_HOME}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="legal-rule-top flex items-center justify-between gap-3 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-5 shadow-sm transition hover:border-[#0F172A]"
+                >
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#166534]">
+                      Bare Acts
+                    </p>
+                    <h2 className="mt-1 font-serif text-xl font-bold text-[#0F172A]">
+                      India Code
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#64748B]">
+                      Official Central &amp; State Acts repository
+                    </p>
+                  </div>
+                  <ExternalLink className="h-4 w-4 shrink-0 text-[#0F172A]" />
+                </a>
+
+                <a
+                  href={INDIAN_KANOON_HOME}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="legal-rule-top flex items-center justify-between gap-3 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-5 shadow-sm transition hover:border-[#0F172A]"
+                >
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B48A3E]">
+                      Precedent Search
+                    </p>
+                    <h2 className="mt-1 font-serif text-xl font-bold text-[#0F172A]">
+                      Indian Kanoon
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#64748B]">
+                      Verify judgments &amp; High Court precedent
+                    </p>
+                  </div>
+                  <ExternalLink className="h-4 w-4 shrink-0 text-[#0F172A]" />
+                </a>
+              </div>
+
+              {/* Searchable Crosswalk Table */}
+              <div className="rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-6 shadow-sm">
+                <div className="legal-rule-bottom flex flex-wrap items-end justify-between gap-4 pb-4">
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1E3A5F]">
+                      Quick Crosswalk · 2023 Criminal Codes
+                    </p>
+                    <h2 className="mt-0.5 font-serif text-2xl font-bold text-[#0F172A]">
+                      BNS ↔ IPC · BNSS ↔ CrPC · BSA ↔ IEA
+                    </h2>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(["ALL", "BNS / IPC", "BNSS / CrPC", "BSA / IEA"] as const).map(
+                      (fam) => (
+                        <button
+                          key={fam}
+                          type="button"
+                          onClick={() => setLawFamilyFilter(fam)}
+                          className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-semibold transition ${
+                            lawFamilyFilter === fam
+                              ? "border-[#0F172A] bg-[#0F172A] text-[#FFFEF9]"
+                              : "border-[#D8D3C8] bg-[#F8F6F0] text-[#475569] hover:border-[#0F172A]"
+                          }`}
+                        >
+                          {fam === "ALL" ? "All Acts" : fam}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                </div>
+
+                <div className="relative mt-4">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                  <input
+                    type="text"
+                    value={lawSearch}
+                    onChange={(e) => setLawSearch(e.target.value)}
+                    placeholder="Filter by section or keyword (e.g. 420, 482, 65B, bail, cheating, quashing)..."
+                    className="w-full rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+                  />
+                </div>
+
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[#C9C4B8] font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                        <th className="py-2.5 pr-4">Legacy Code</th>
+                        <th className="py-2.5 pr-4">New Law (2023)</th>
+                        <th className="py-2.5 pr-4">Subject</th>
+                        <th className="py-2.5 text-right">Official Sources</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E2DFD7]">
+                      {CROSSWALK_ENTRIES.filter((entry) => {
+                        if (
+                          lawFamilyFilter !== "ALL" &&
+                          entry.family !== lawFamilyFilter
+                        ) {
+                          return false;
+                        }
+                        const q = lawSearch.trim().toLowerCase();
+                        if (!q) return true;
+                        return (
+                          entry.legacyAct.toLowerCase().includes(q) ||
+                          entry.legacySection.toLowerCase().includes(q) ||
+                          entry.newAct.toLowerCase().includes(q) ||
+                          entry.newSection.toLowerCase().includes(q) ||
+                          entry.subject.toLowerCase().includes(q) ||
+                          entry.family.toLowerCase().includes(q)
+                        );
+                      }).map((entry) => (
+                        <tr key={entry.id} className="hover:bg-[#F8F6F0]">
+                          <td className="py-3 pr-4 font-mono font-semibold text-[#0F172A] whitespace-nowrap">
+                            Sec {entry.legacySection} {entry.legacyAct}
+                          </td>
+                          <td className="py-3 pr-4 font-mono font-semibold text-[#7C5B1D] whitespace-nowrap">
+                            ↔ Sec {entry.newSection} {entry.newAct}
+                          </td>
+                          <td className="py-3 pr-4 text-[#334155]">
+                            {entry.subject}
+                          </td>
+                          <td className="py-3 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
+                              <a
+                                href={entry.indiaCodeUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded border border-[#C9C4B8] bg-[#FFFEF9] px-2 py-1 font-mono text-[10px] font-semibold text-[#0F172A] hover:border-[#0F172A]"
+                              >
+                                India Code
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                              <a
+                                href={entry.kanoonUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded border border-[#1E3A5F]/40 bg-[#1E3A5F]/5 px-2 py-1 font-mono text-[10px] font-semibold text-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
+                              >
+                                Case Law
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <p className="mt-4 border-t border-[#E2DFD7] pt-3 text-[11px] leading-relaxed text-[#64748B]">
+                  Reference links point to official external sources (India Code
+                  / eCourts / Indian Kanoon). Always verify verbatim statutory
+                  text and current precedent before filing.
+                </p>
+              </div>
+            </div>
+          ) : null}
+
+          {/* VIEW 5: REVIEW-GATED EXPORT / FORMAL A4 BRIEF */}
           {activeView === "export" ? (
             <div className="space-y-6">
               {!result ? (
