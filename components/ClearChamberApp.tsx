@@ -2041,189 +2041,334 @@ export function ClearChamberApp({
           ) : null}
 
           {/* VIEW 4: LAW REFERENCE & BNS/BNSS/BSA CROSSWALK */}
-          {activeView === "laws" ? (
-            <div className="space-y-6">
-              {/* Quick Official Court & Bare Act Portal Links */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <a
-                  href={ECOURTS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="legal-rule-top flex items-center justify-between gap-3 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-5 shadow-sm transition hover:border-[#0F172A]"
-                >
-                  <div>
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A]">
-                      Official Portal
-                    </p>
-                    <h2 className="mt-1 font-serif text-xl font-bold text-[#0F172A]">
-                      eCourts Services
-                    </h2>
-                    <p className="mt-0.5 text-xs text-[#64748B]">
-                      Case status, cause lists &amp; High Court orders
-                    </p>
-                  </div>
-                  <ExternalLink className="h-4 w-4 shrink-0 text-[#0F172A]" />
-                </a>
+          {activeView === "laws" ? (() => {
+            const groupOrder: Array<"BNS / IPC" | "BNSS / CrPC" | "BSA / IEA"> = [
+              "BNS / IPC",
+              "BNSS / CrPC",
+              "BSA / IEA",
+            ];
+            const parseSecNum = (sec: string) => {
+              const m = sec.match(/^\d+/);
+              return m ? Number(m[0]) : 9999;
+            };
+            const qRaw = lawSearch.trim();
+            const qLower = qRaw.toLowerCase();
+            const qNorm = qLower.replace(/\s+/g, "");
+            const isSectionQuery = /^\d+[a-z]?(\(\d+\))?$/i.test(qNorm);
+            const escapedQ = qLower.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const wordRe =
+              qLower.length >= 2
+                ? new RegExp(`\\b${escapedQ}`, "i")
+                : null;
 
-                <a
-                  href={INDIA_CODE_HOME}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="legal-rule-top flex items-center justify-between gap-3 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-5 shadow-sm transition hover:border-[#0F172A]"
-                >
-                  <div>
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#166534]">
-                      Bare Acts
-                    </p>
-                    <h2 className="mt-1 font-serif text-xl font-bold text-[#0F172A]">
-                      India Code
-                    </h2>
-                    <p className="mt-0.5 text-xs text-[#64748B]">
-                      Official Central &amp; State Acts repository
-                    </p>
-                  </div>
-                  <ExternalLink className="h-4 w-4 shrink-0 text-[#0F172A]" />
-                </a>
+            const filteredLaws = CROSSWALK_ENTRIES.filter((entry) => {
+              if (
+                lawFamilyFilter !== "ALL" &&
+                entry.family !== lawFamilyFilter
+              ) {
+                return false;
+              }
+              if (!qRaw) return true;
 
-                <a
-                  href={INDIAN_KANOON_HOME}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="legal-rule-top flex items-center justify-between gap-3 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-5 shadow-sm transition hover:border-[#0F172A]"
-                >
-                  <div>
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B48A3E]">
-                      Precedent Search
-                    </p>
-                    <h2 className="mt-1 font-serif text-xl font-bold text-[#0F172A]">
-                      Indian Kanoon
-                    </h2>
-                    <p className="mt-0.5 text-xs text-[#64748B]">
-                      Verify judgments &amp; High Court precedent
-                    </p>
-                  </div>
-                  <ExternalLink className="h-4 w-4 shrink-0 text-[#0F172A]" />
-                </a>
-              </div>
+              if (isSectionQuery) {
+                const legacyNorm = entry.legacySection.toLowerCase().replace(/\s+/g, "");
+                const newNorm = entry.newSection.toLowerCase().replace(/\s+/g, "");
+                const legacyBase = legacyNorm.replace(/\(.*$/, "");
+                const newBase = newNorm.replace(/\(.*$/, "");
+                return (
+                  legacyNorm === qNorm ||
+                  newNorm === qNorm ||
+                  legacyBase === qNorm ||
+                  newBase === qNorm
+                );
+              }
 
-              {/* Searchable Crosswalk Table */}
-              <div className="rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-6 shadow-sm">
-                <div className="legal-rule-bottom flex flex-wrap items-end justify-between gap-4 pb-4">
-                  <div>
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1E3A5F]">
-                      Quick Crosswalk · 2023 Criminal Codes
-                    </p>
-                    <h2 className="mt-0.5 font-serif text-2xl font-bold text-[#0F172A]">
-                      BNS ↔ IPC · BNSS ↔ CrPC · BSA ↔ IEA
-                    </h2>
-                  </div>
+              if (qLower.length < 2) {
+                return false;
+              }
 
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {(["ALL", "BNS / IPC", "BNSS / CrPC", "BSA / IEA"] as const).map(
-                      (fam) => (
-                        <button
-                          key={fam}
-                          type="button"
-                          onClick={() => setLawFamilyFilter(fam)}
-                          className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-semibold transition ${
-                            lawFamilyFilter === fam
-                              ? "border-[#0F172A] bg-[#0F172A] text-[#FFFEF9]"
-                              : "border-[#D8D3C8] bg-[#F8F6F0] text-[#475569] hover:border-[#0F172A]"
-                          }`}
-                        >
-                          {fam === "ALL" ? "All Acts" : fam}
-                        </button>
-                      ),
-                    )}
-                  </div>
+              const actMatches =
+                entry.legacyAct.toLowerCase() === qLower ||
+                entry.newAct.toLowerCase() === qLower ||
+                `sec ${entry.legacySection} ${entry.legacyAct}`.toLowerCase() === qLower ||
+                `sec ${entry.newSection} ${entry.newAct}`.toLowerCase() === qLower;
+              if (actMatches) return true;
+
+              return Boolean(
+                wordRe &&
+                  (wordRe.test(entry.subject) ||
+                    wordRe.test(entry.legacyAct) ||
+                    wordRe.test(entry.newAct)),
+              );
+            }).sort((a, b) => {
+              const gDiff =
+                groupOrder.indexOf(a.family) - groupOrder.indexOf(b.family);
+              if (gDiff !== 0) return gDiff;
+              return parseSecNum(a.legacySection) - parseSecNum(b.legacySection);
+            });
+
+            const groupedLaws = groupOrder
+              .map((family) => ({
+                family,
+                items: filteredLaws.filter((item) => item.family === family),
+              }))
+              .filter((g) => g.items.length > 0);
+
+            return (
+              <div className="w-full min-w-0 space-y-5">
+                {/* Quick Official Court & Bare Act Portal Links */}
+                <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
+                  <a
+                    href={ECOURTS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="legal-rule-top flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-4 shadow-sm transition hover:border-[#0F172A] sm:p-5"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A]">
+                        Official Portal
+                      </p>
+                      <h2 className="mt-1 font-serif text-xl font-bold text-[#0F172A]">
+                        eCourts Services
+                      </h2>
+                      <p className="mt-0.5 text-xs text-[#64748B]">
+                        Case status, cause lists &amp; High Court orders
+                      </p>
+                    </div>
+                    <ExternalLink className="h-4 w-4 shrink-0 text-[#0F172A]" />
+                  </a>
+
+                  <a
+                    href={INDIA_CODE_HOME}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="legal-rule-top flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-4 shadow-sm transition hover:border-[#0F172A] sm:p-5"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#166534]">
+                        Bare Acts
+                      </p>
+                      <h2 className="mt-1 font-serif text-xl font-bold text-[#0F172A]">
+                        India Code
+                      </h2>
+                      <p className="mt-0.5 text-xs text-[#64748B]">
+                        Official Central &amp; State Acts repository
+                      </p>
+                    </div>
+                    <ExternalLink className="h-4 w-4 shrink-0 text-[#0F172A]" />
+                  </a>
+
+                  <a
+                    href={INDIAN_KANOON_HOME}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="legal-rule-top flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-4 shadow-sm transition hover:border-[#0F172A] sm:p-5"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B48A3E]">
+                        Precedent Search
+                      </p>
+                      <h2 className="mt-1 font-serif text-xl font-bold text-[#0F172A]">
+                        Indian Kanoon
+                      </h2>
+                      <p className="mt-0.5 text-xs text-[#64748B]">
+                        Verify judgments &amp; High Court precedent
+                      </p>
+                    </div>
+                    <ExternalLink className="h-4 w-4 shrink-0 text-[#0F172A]" />
+                  </a>
                 </div>
 
-                <div className="relative mt-4">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
-                  <input
-                    type="text"
-                    value={lawSearch}
-                    onChange={(e) => setLawSearch(e.target.value)}
-                    placeholder="Filter by section or keyword (e.g. 420, 482, 65B, bail, cheating, quashing)..."
-                    className="w-full rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
-                  />
-                </div>
+                {/* Searchable Crosswalk Card */}
+                <div className="w-full min-w-0 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-4 shadow-sm sm:p-6">
+                  <div className="legal-rule-bottom flex flex-wrap items-end justify-between gap-3 pb-4">
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1E3A5F]">
+                        Quick Crosswalk · 2023 Criminal Codes
+                      </p>
+                      <h2 className="mt-0.5 break-words font-serif text-2xl font-bold text-[#0F172A]">
+                        BNS ↔ IPC · BNSS ↔ CrPC · BSA ↔ IEA
+                      </h2>
+                    </div>
 
-                <div className="mt-4 overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-[#C9C4B8] font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
-                        <th className="py-2.5 pr-4">Legacy Code</th>
-                        <th className="py-2.5 pr-4">New Law (2023)</th>
-                        <th className="py-2.5 pr-4">Subject</th>
-                        <th className="py-2.5 text-right">Official Sources</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E2DFD7]">
-                      {CROSSWALK_ENTRIES.filter((entry) => {
-                        if (
-                          lawFamilyFilter !== "ALL" &&
-                          entry.family !== lawFamilyFilter
-                        ) {
-                          return false;
-                        }
-                        const q = lawSearch.trim().toLowerCase();
-                        if (!q) return true;
-                        return (
-                          entry.legacyAct.toLowerCase().includes(q) ||
-                          entry.legacySection.toLowerCase().includes(q) ||
-                          entry.newAct.toLowerCase().includes(q) ||
-                          entry.newSection.toLowerCase().includes(q) ||
-                          entry.subject.toLowerCase().includes(q) ||
-                          entry.family.toLowerCase().includes(q)
-                        );
-                      }).map((entry) => (
-                        <tr key={entry.id} className="hover:bg-[#F8F6F0]">
-                          <td className="py-3 pr-4 font-mono font-semibold text-[#0F172A] whitespace-nowrap">
-                            Sec {entry.legacySection} {entry.legacyAct}
-                          </td>
-                          <td className="py-3 pr-4 font-mono font-semibold text-[#7C5B1D] whitespace-nowrap">
-                            ↔ Sec {entry.newSection} {entry.newAct}
-                          </td>
-                          <td className="py-3 pr-4 text-[#334155]">
-                            {entry.subject}
-                          </td>
-                          <td className="py-3 text-right whitespace-nowrap">
-                            <div className="inline-flex items-center gap-1.5">
-                              <a
-                                href={entry.indiaCodeUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded border border-[#C9C4B8] bg-[#FFFEF9] px-2 py-1 font-mono text-[10px] font-semibold text-[#0F172A] hover:border-[#0F172A]"
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(["ALL", "BNS / IPC", "BNSS / CrPC", "BSA / IEA"] as const).map(
+                        (fam) => (
+                          <button
+                            key={fam}
+                            type="button"
+                            onClick={() => setLawFamilyFilter(fam)}
+                            className={`inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-semibold leading-none transition ${
+                              lawFamilyFilter === fam
+                                ? "border-[#0F172A] bg-[#0F172A] text-[#FFFEF9]"
+                                : "border-[#D8D3C8] bg-[#F8F6F0] text-[#475569] hover:border-[#0F172A]"
+                            }`}
+                          >
+                            {fam === "ALL" ? "All" : fam}
+                          </button>
+                        ),
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="relative mt-4">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                    <input
+                      type="text"
+                      value={lawSearch}
+                      onChange={(e) => setLawSearch(e.target.value)}
+                      placeholder="Exact section or keyword (e.g. 420, 482, 65B, bail, cheating)..."
+                      className="w-full rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+                    />
+                  </div>
+
+                  {groupedLaws.length === 0 ? (
+                    <div className="mt-5 rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] px-4 py-8 text-center">
+                      <p className="text-sm font-semibold text-[#0F172A]">
+                        No matching section found — try 420, 482, or &apos;bail&apos;.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLawSearch("");
+                          setLawFamilyFilter("ALL");
+                        }}
+                        className="mt-3 inline-flex min-h-[36px] items-center justify-center whitespace-nowrap rounded-md border border-[#C9C4B8] bg-[#FFFEF9] px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#0F172A]"
+                      >
+                        Reset Filter
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mt-5 space-y-6">
+                      {groupedLaws.map(({ family, items }) => (
+                        <div key={family} className="w-full min-w-0">
+                          <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#E2DFD7] pb-1.5">
+                            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#1E3A5F]">
+                              {family}
+                            </span>
+                            <span className="font-mono text-[10px] text-[#64748B]">
+                              {items.length}{" "}
+                              {items.length === 1 ? "entry" : "entries"}
+                            </span>
+                          </div>
+
+                          {/* Mobile Card Stack (< md) */}
+                          <div className="space-y-2.5 md:hidden">
+                            {items.map((entry) => (
+                              <div
+                                key={entry.id}
+                                className="w-full min-w-0 rounded-lg border border-[#D8D3C8] bg-[#F8F6F0] p-3.5"
                               >
-                                India Code
-                                <ExternalLink className="h-3 w-3" />
-                              </a>
-                              <a
-                                href={entry.kanoonUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded border border-[#1E3A5F]/40 bg-[#1E3A5F]/5 px-2 py-1 font-mono text-[10px] font-semibold text-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
-                              >
-                                Case Law
-                                <ExternalLink className="h-3 w-3" />
-                              </a>
-                            </div>
-                          </td>
-                        </tr>
+                                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs font-bold">
+                                    <span className="text-[#0F172A]">
+                                      {entry.legacyAct} {entry.legacySection}
+                                    </span>
+                                    <span className="text-[#64748B]">→</span>
+                                    <span className="text-[#7C5B1D]">
+                                      {entry.newAct} {entry.newSection}
+                                    </span>
+                                  </div>
+                                  <span className="rounded border border-[#D8D3C8] bg-[#FFFEF9] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-[#475569]">
+                                    {entry.family}
+                                  </span>
+                                </div>
+                                <p className="mt-1.5 break-words text-xs leading-relaxed text-[#334155]">
+                                  {entry.subject}
+                                </p>
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                  <a
+                                    href={entry.indiaCodeUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded border border-[#C9C4B8] bg-[#FFFEF9] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#0F172A]"
+                                  >
+                                    India Code
+                                    <ExternalLink className="h-3 w-3" />
+                                  </a>
+                                  <a
+                                    href={entry.kanoonUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded border border-[#1E3A5F]/40 bg-[#1E3A5F]/5 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#1E3A5F]"
+                                  >
+                                    Indian Kanoon
+                                    <ExternalLink className="h-3 w-3" />
+                                  </a>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Desktop Table (>= md) */}
+                          <div className="hidden md:block">
+                            <table className="w-full border-collapse text-left text-xs">
+                              <thead>
+                                <tr className="border-b border-[#C9C4B8] font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                                  <th className="py-2 pr-4">Legacy Code</th>
+                                  <th className="py-2 pr-4">New Law (2023)</th>
+                                  <th className="py-2 pr-4">Subject</th>
+                                  <th className="py-2 text-right">
+                                    Official Sources
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-[#E2DFD7]">
+                                {items.map((entry) => (
+                                  <tr
+                                    key={entry.id}
+                                    className="hover:bg-[#F8F6F0]"
+                                  >
+                                    <td className="py-2.5 pr-4 font-mono font-semibold text-[#0F172A] whitespace-nowrap">
+                                      Sec {entry.legacySection} {entry.legacyAct}
+                                    </td>
+                                    <td className="py-2.5 pr-4 font-mono font-semibold text-[#7C5B1D] whitespace-nowrap">
+                                      ↔ Sec {entry.newSection} {entry.newAct}
+                                    </td>
+                                    <td className="py-2.5 pr-4 text-[#334155]">
+                                      {entry.subject}
+                                    </td>
+                                    <td className="py-2.5 text-right whitespace-nowrap">
+                                      <div className="inline-flex items-center gap-1.5">
+                                        <a
+                                          href={entry.indiaCodeUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="inline-flex items-center gap-1 rounded border border-[#C9C4B8] bg-[#FFFEF9] px-2 py-1 font-mono text-[10px] font-semibold text-[#0F172A] hover:border-[#0F172A]"
+                                        >
+                                          India Code
+                                          <ExternalLink className="h-3 w-3" />
+                                        </a>
+                                        <a
+                                          href={entry.kanoonUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="inline-flex items-center gap-1 rounded border border-[#1E3A5F]/40 bg-[#1E3A5F]/5 px-2 py-1 font-mono text-[10px] font-semibold text-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
+                                        >
+                                          Indian Kanoon
+                                          <ExternalLink className="h-3 w-3" />
+                                        </a>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </div>
+                  )}
 
-                <p className="mt-4 border-t border-[#E2DFD7] pt-3 text-[11px] leading-relaxed text-[#64748B]">
-                  Reference links point to official external sources (India Code
-                  / eCourts / Indian Kanoon). Always verify verbatim statutory
-                  text and current precedent before filing.
-                </p>
+                  <p className="mt-5 border-t border-[#E2DFD7] pt-3 text-[11px] leading-relaxed text-[#64748B]">
+                    Reference links point to official external sources (India Code
+                    / eCourts / Indian Kanoon). Always verify verbatim statutory
+                    text and current precedent before filing.
+                  </p>
+                </div>
               </div>
-            </div>
-          ) : null}
+            );
+          })() : null}
 
           {/* VIEW 5: PARTNER FIRMS (BCI RULE 36 FACTUAL DIRECTORY) */}
           {activeView === "partners" ? (
