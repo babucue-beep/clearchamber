@@ -48,7 +48,7 @@ export function FirmAllCodesSearch() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search any section or keyword (e.g. 420, 318, 482, 65B, 138, 226, bail, cheating)..."
+          placeholder="Search section or keyword (e.g. 420, 482, 65B, 138, O7R11, 07R11, bail)..."
           className="w-full rounded-sm border border-[#B4BCC7] bg-[#F5F3EC] py-2.5 pl-9 pr-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
         />
       </div>

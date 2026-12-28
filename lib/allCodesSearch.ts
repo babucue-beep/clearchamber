@@ -22,6 +22,7 @@ export interface AllCodeRecord {
   indiaCodeUrl: string;
   kanoonUrl: string;
   keywords: string[];
+  aliases?: string[];
 }
 
 export const ALL_CODES_FILTERS: Array<"ALL" | AllCodesFamily> = [
@@ -317,7 +318,7 @@ export const ALL_CODES_RECORDS: AllCodeRecord[] = [
     family: "Special Acts",
     primaryLabel: "CPC Order 7 Rule 11",
     equivalentLabel: "Rejection of Plaint",
-    sectionTokens: ["7", "11", "o7r11"],
+    sectionTokens: ["7", "11", "o7r11", "07r11"],
     subject: "Rejection of plaint at threshold",
     lastUpdated: LAST_UPDATED_DATE,
     courtTag: "Supreme Court of India",
@@ -325,14 +326,15 @@ export const ALL_CODES_RECORDS: AllCodeRecord[] = [
       "Allows threshold rejection where a plaint fails to disclose a cause of action or is barred by law/limitation. Only averments in the plaint and accompanying documents—not the written statement—are examined.",
     indiaCodeUrl: buildIndiaCodeSearchUrl("Order 7 Rule 11 Code of Civil Procedure"),
     kanoonUrl: buildIndianKanoonSearchUrl("Order 7 Rule 11 CPC rejection of plaint"),
-    keywords: ["cpc", "plaint", "rejection", "limitation", "cause of action", "order 7"],
+    keywords: ["cpc", "plaint", "rejection", "limitation", "cause of action", "order 7", "rule 11"],
+    aliases: ["o7r11", "07r11", "order7rule11", "order7r11", "7rule11", "7r11", "o7", "07"],
   },
   {
     id: "ac-cpc-o39r1-2",
     family: "Special Acts",
     primaryLabel: "CPC Order 39 Rules 1–2",
     equivalentLabel: "Interim Injunction",
-    sectionTokens: ["39", "order39"],
+    sectionTokens: ["39", "order39", "o39", "039"],
     subject: "Temporary injunctions and interlocutory orders",
     lastUpdated: LAST_UPDATED_DATE,
     courtTag: "Statutory Reference",
@@ -341,6 +343,7 @@ export const ALL_CODES_RECORDS: AllCodeRecord[] = [
     indiaCodeUrl: buildIndiaCodeSearchUrl("Order 39 Rule 1 2 Code of Civil Procedure"),
     kanoonUrl: buildIndianKanoonSearchUrl("Order 39 Rule 1 2 CPC temporary injunction"),
     keywords: ["cpc", "injunction", "stay", "interim", "balance of convenience", "order 39"],
+    aliases: ["o39", "039", "o39r1", "039r1", "o39r12", "039r12", "order39", "order39rule1", "order39rules12", "39r12"],
   },
   {
     id: "ac-sarfaesi-13",
@@ -389,6 +392,13 @@ export const ALL_CODES_RECORDS: AllCodeRecord[] = [
   },
 ];
 
+function normalizeCompactQuery(raw: string): string {
+  const compact = raw.toLowerCase().replace(/[\s.,\-–—_/()]+/g, "");
+  // Treat common mobile typo of leading zero "0" as letter "o" for CPC Orders
+  // (e.g., "07r11" -> "o7r11", "039" -> "o39", "07" -> "o7").
+  return compact.replace(/^0(\d+(?:r\d+)?)$/, "o$1");
+}
+
 export function searchAllCodes(
   query: string,
   family: "ALL" | AllCodesFamily,
@@ -403,8 +413,21 @@ export function searchAllCodes(
 
   const qLower = raw.toLowerCase();
   const qNorm = qLower.replace(/\s+/g, "");
-  const isSectionQuery = /^\d+[a-z]?(\(\d+\))?$/i.test(qNorm);
+  const qCompact = normalizeCompactQuery(raw);
 
+  // 1. Check compact alias matches first (handles O7R11, 07R11, 07 r11, order 7 rule 11, O39, 039, etc.)
+  const aliasMatches = familyFiltered.filter((rec) =>
+    (rec.aliases ?? []).some((alias) => {
+      const aNorm = normalizeCompactQuery(alias);
+      return aNorm === qCompact || alias.toLowerCase().replace(/[\s.,\-–—_/()]+/g, "") === qLower.replace(/[\s.,\-–—_/()]+/g, "");
+    }),
+  );
+  if (aliasMatches.length > 0) {
+    return aliasMatches;
+  }
+
+  // 2. Exact section number matching
+  const isSectionQuery = /^\d+[a-z]?(\(\d+\))?$/i.test(qNorm);
   if (isSectionQuery) {
     const exact: AllCodeRecord[] = [];
     for (const rec of familyFiltered) {
@@ -418,7 +441,7 @@ export function searchAllCodes(
     return exact;
   }
 
-  // Prevent loose single-character noise
+  // 3. Prevent loose single-character noise
   if (qLower.length < 2) {
     return [];
   }
