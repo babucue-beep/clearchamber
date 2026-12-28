@@ -876,7 +876,7 @@ export function ClearChamberApp({
               <button
                 type="button"
                 onClick={() => handleSwitchMode("b2c_citizen")}
-                className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-semibold leading-none transition ${
                   !isFirm
                     ? "bg-[#0F5156] text-white shadow-sm"
                     : "text-[#475569] hover:text-[#0F5156]"
@@ -887,7 +887,7 @@ export function ClearChamberApp({
               <button
                 type="button"
                 onClick={() => handleSwitchMode("b2b_firm")}
-                className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-semibold leading-none transition ${
                   isFirm
                     ? "bg-[#0F172A] text-[#FFFEF9] shadow-sm ring-1 ring-[#B48A3E]/60"
                     : "text-[#475569] hover:text-[#0F172A]"
@@ -912,7 +912,7 @@ export function ClearChamberApp({
             <button
               type="button"
               onClick={() => handleLoadSample()}
-              className="hidden items-center gap-1.5 rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#F8F6F0] sm:inline-flex"
+              className="hidden min-h-[38px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-2 text-xs font-semibold leading-none text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#F8F6F0] sm:inline-flex"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#B48A3E]" aria-hidden="true" />
               {ui.loadSample}
@@ -920,7 +920,7 @@ export function ClearChamberApp({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8D3C8] bg-[#FFFEF9] px-3 py-1.5 text-xs font-medium text-[#475569] transition hover:border-[#0F172A] hover:text-[#0F172A]"
+              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#D8D3C8] bg-[#FFFEF9] px-3 py-2 text-xs font-medium leading-none text-[#475569] transition hover:border-[#0F172A] hover:text-[#0F172A]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{ui.clear}</span>
@@ -1292,7 +1292,7 @@ export function ClearChamberApp({
                       <button
                         type="button"
                         onClick={() => handleLoadSample()}
-                        className="rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3 py-2 text-xs font-semibold text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#F8F6F0]"
+                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-2 text-xs font-semibold leading-none text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#F8F6F0]"
                       >
                         {ui.loadSample}
                       </button>
@@ -1300,7 +1300,7 @@ export function ClearChamberApp({
                         <button
                           type="button"
                           onClick={handleReset}
-                          className="rounded-lg px-2.5 py-2 text-xs font-medium text-[#64748B] transition hover:text-[#0F172A]"
+                          className="inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium leading-none text-[#64748B] transition hover:text-[#0F172A]"
                         >
                           {ui.clear}
                         </button>
@@ -1310,7 +1310,7 @@ export function ClearChamberApp({
                     <button
                       type="submit"
                       disabled={!input.trim() || simLoading}
-                      className={`cc-mode-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                      className={`cc-mode-btn inline-flex min-h-[42px] items-center justify-center gap-2 whitespace-nowrap px-5 py-2.5 text-sm font-semibold leading-none transition disabled:cursor-not-allowed disabled:opacity-40 ${
                         isFirm ? "rounded-sm" : "rounded-lg"
                       }`}
                     >
@@ -1458,7 +1458,7 @@ export function ClearChamberApp({
                             type="button"
                             disabled={translating}
                             onClick={() => void handleTranslateBrief()}
-                            className="inline-flex items-center gap-2 rounded-lg border border-[#1E3A5F]/45 bg-[#FFFEF9] px-3.5 py-2 text-xs font-semibold text-[#1E3A5F] transition hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white disabled:opacity-60"
+                            className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-[#1E3A5F]/45 bg-[#FFFEF9] px-3.5 py-2 text-center text-xs font-semibold leading-snug text-[#1E3A5F] transition hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white disabled:opacity-60"
                           >
                             {translating ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1780,7 +1780,7 @@ export function ClearChamberApp({
                   <button
                     type="button"
                     onClick={handleCopySummary}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] transition hover:border-[#0F172A]"
+                    className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-2 text-center text-xs font-semibold leading-snug text-[#0F172A] transition hover:border-[#0F172A]"
                   >
                     {copiedSummary ? (
                       <Check className="h-3.5 w-3.5 text-[#166534]" />
@@ -1795,7 +1795,7 @@ export function ClearChamberApp({
                   <button
                     type="button"
                     onClick={handleAddDatesToChecklist}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] transition hover:border-[#0F172A]"
+                    className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-2 text-center text-xs font-semibold leading-snug text-[#0F172A] transition hover:border-[#0F172A]"
                   >
                     {datesAddedToast ? (
                       <Check className="h-3.5 w-3.5 text-[#166534]" />
@@ -1810,7 +1810,7 @@ export function ClearChamberApp({
                   <button
                     type="button"
                     onClick={() => setFlaggedForReview((prev) => !prev)}
-                    className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
+                    className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border px-3.5 py-2 text-center text-xs font-semibold leading-snug transition ${
                       flaggedForReview
                         ? "border-[#92400E]/50 bg-[#92400E]/10 text-[#92400E]"
                         : "border-[#C9C4B8] bg-[#FFFEF9] text-[#0F172A] hover:border-[#0F172A]"
@@ -1826,7 +1826,7 @@ export function ClearChamberApp({
                     <button
                       type="button"
                       onClick={handleOpenCounselForCourt}
-                      className="inline-flex items-center gap-2 rounded-lg border border-[#1E3A5F]/45 bg-[#FFFEF9] px-3.5 py-2 text-xs font-semibold text-[#1E3A5F] transition hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
+                      className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[#1E3A5F]/45 bg-[#FFFEF9] px-3.5 py-2 text-center text-xs font-semibold leading-snug text-[#1E3A5F] transition hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
                     >
                       <Building2 className="h-3.5 w-3.5" />
                       Find Counsel for This Court
@@ -1836,7 +1836,7 @@ export function ClearChamberApp({
                   <button
                     type="button"
                     onClick={() => setActiveView("export")}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-[#FFFEF9] transition hover:bg-[#1E293B]"
+                    className="inline-flex min-h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-semibold leading-none text-[#FFFEF9] transition hover:bg-[#1E293B]"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     Export / Print Brief

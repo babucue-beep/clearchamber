@@ -97,6 +97,18 @@ body {
   background-color: var(--cc-accent-hover);
 }
 
+/* Uniform vertical/horizontal button text calibration */
+@layer base {
+  button {
+    line-height: 1.2;
+    vertical-align: middle;
+  }
+
+  button svg {
+    flex-shrink: 0;
+  }
+}
+
 /* Safe-area insets for Android notches, cutouts, and gesture bars */
 .cc-safe-top {
   padding-top: env(safe-area-inset-top, 0px);
