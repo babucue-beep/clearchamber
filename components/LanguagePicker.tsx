@@ -11,6 +11,7 @@ import {
 interface LanguagePickerProps {
   activeLanguage: CourtLanguage;
   onSelect: (lang: CourtLanguage) => void;
+  inverted?: boolean;
 }
 
 const GROUP_LABELS: Array<{ group: LanguageGroup; title: string }> = [
@@ -22,6 +23,7 @@ const GROUP_LABELS: Array<{ group: LanguageGroup; title: string }> = [
 export function LanguagePicker({
   activeLanguage,
   onSelect,
+  inverted = false,
 }: LanguagePickerProps) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -77,20 +79,35 @@ export function LanguagePicker({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label="Select court language"
-        className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 text-xs font-semibold leading-none text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#F8FAFC]"
+        className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-xs font-semibold leading-none transition ${
+          inverted
+            ? "border-white/25 bg-white/10 text-white hover:border-[#DFC17E] hover:bg-white/20"
+            : "border-[#E2E8F0] bg-[#FFFFFF] text-[#0F172A] hover:border-[#0F172A] hover:bg-[#F8FAFC]"
+        }`}
       >
-        <Globe className="h-3.5 w-3.5 shrink-0 text-[#1E3A5F]" aria-hidden="true" />
+        <Globe
+          className={`h-3.5 w-3.5 shrink-0 ${
+            inverted ? "text-[#DFC17E]" : "text-[#1E3A5F]"
+          }`}
+          aria-hidden="true"
+        />
         <span className="font-mono text-[11px] uppercase tracking-wider">
           {activeLanguage.code}
         </span>
-        <span className="hidden text-[#C9C4B8] sm:inline">·</span>
+        <span
+          className={`hidden sm:inline ${
+            inverted ? "text-white/40" : "text-[#C9C4B8]"
+          }`}
+        >
+          ·
+        </span>
         <span className="hidden max-w-[90px] truncate sm:inline">
           {activeLanguage.englishName}
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-[#64748B] transition-transform ${
-            open ? "rotate-180" : ""
-          }`}
+          className={`h-3.5 w-3.5 shrink-0 transition-transform ${
+            inverted ? "text-white/75" : "text-[#64748B]"
+          } ${open ? "rotate-180" : ""}`}
           aria-hidden="true"
         />
       </button>

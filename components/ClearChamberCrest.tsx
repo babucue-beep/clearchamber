@@ -51,10 +51,12 @@ export function ClearChamberLogo({
   size = "md",
   subtitle = "LEGAL NOTICE PREP",
   sparkle = false,
+  inverted = false,
 }: {
   size?: "sm" | "md" | "lg";
   subtitle?: string;
   sparkle?: boolean;
+  inverted?: boolean;
 }) {
   const crestClass =
     size === "md"
@@ -72,11 +74,17 @@ export function ClearChamberLogo({
       <ClearChamberCrest className={crestClass} sparkle={sparkle} />
       <span className="flex min-w-0 flex-col">
         <span
-          className={`truncate font-serif font-bold tracking-[0.01em] text-[#0F172A] ${titleClass}`}
+          className={`truncate font-serif font-bold tracking-[0.01em] ${
+            inverted ? "text-white" : "text-[#0F172A]"
+          } ${titleClass}`}
         >
           ClearChamber
         </span>
-        <span className="mt-1 truncate font-mono text-[8.5px] font-medium uppercase tracking-[0.16em] text-[#64748B] sm:text-[9.5px] sm:tracking-[0.22em]">
+        <span
+          className={`mt-1 truncate font-mono text-[8.5px] font-medium uppercase tracking-[0.16em] sm:text-[9.5px] sm:tracking-[0.22em] ${
+            inverted ? "text-[#DFC17E]" : "text-[#64748B]"
+          }`}
+        >
           {subtitle}
         </span>
       </span>
