@@ -1,5 +1,5 @@
-import { ClearChamberApp } from "@/components/ClearChamberApp";
+import { ClearChamberLanding } from "@/components/landing/ClearChamberLanding";
 
 export default function HomePage() {
-  return <ClearChamberApp initialMode="b2c_citizen" />;
+  return <ClearChamberLanding />;
 }
