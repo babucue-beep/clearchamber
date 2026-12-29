@@ -6,7 +6,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#16050B",
+  themeColor: "#160508",
 };
 
 export const metadata: Metadata = {
@@ -23,6 +23,12 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const year = new Date().getFullYear() || 2026;
+  const appVersion = (process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0").replace(
+    /^v/i,
+    "",
+  );
+
   return (
     <html lang="en">
       <head>
@@ -37,9 +43,12 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#16050B] font-sans text-[#F8F4F0] antialiased">
+      <body className="flex min-h-screen flex-col bg-[#160508] font-sans text-[#F8F4F0] antialiased">
         <LaunchSplash />
-        {children}
+        <div className="flex-1">{children}</div>
+        <footer className="no-print w-full border-t border-white/10 bg-[#160508] px-6 py-4 text-center font-mono text-xs tracking-wide text-[#F8F4F0]/60">
+          © {year} Bob-Labs · v{appVersion}
+        </footer>
       </body>
     </html>
   );
