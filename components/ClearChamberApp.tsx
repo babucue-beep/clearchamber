@@ -82,6 +82,14 @@ import {
   RubberStamp,
   useRegistryTimestamp,
 } from "@/components/RubberStamp";
+import {
+  findStatuteMapping,
+  type StatuteMapping,
+} from "@/lib/statuteMappings";
+import {
+  StatuteReaderDrawer,
+  type ReaderDrawerTab,
+} from "@/components/StatuteReaderDrawer";
 
 type ViewId = "reader" | "samples" | "checklist" | "laws" | "partners" | "export";
 
@@ -223,6 +231,51 @@ export function ClearChamberApp({
   >(undefined);
   const [extCodeQuery, setExtCodeQuery] = React.useState<string | undefined>(
     undefined,
+  );
+  const [statuteDrawerEntry, setStatuteDrawerEntry] =
+    React.useState<StatuteMapping | null>(null);
+  const [statuteDrawerTab, setStatuteDrawerTab] =
+    React.useState<ReaderDrawerTab>("compare");
+
+  const openCrosswalkDrawer = React.useCallback(
+    (
+      entry: {
+        legacyAct: string;
+        legacySection: string;
+        newAct: string;
+        newSection: string;
+        family: "BNS / IPC" | "BNSS / CrPC" | "BSA / IEA";
+        subject: string;
+        indiaCodeUrl: string;
+      },
+      tab: ReaderDrawerTab,
+    ) => {
+      const legacyCode = `Sec ${entry.legacySection} ${entry.legacyAct}`;
+      const newCode = `Sec ${entry.newSection} ${entry.newAct}`;
+      const matched = findStatuteMapping(legacyCode, newCode);
+      const domain =
+        entry.family === "BNSS / CrPC"
+          ? "CrPC_BNSS"
+          : entry.family === "BSA / IEA"
+            ? "IEA_BSA"
+            : "IPC_BNS";
+
+      const fallback: StatuteMapping = {
+        domain,
+        legacy_code: legacyCode,
+        new_code: newCode,
+        subject: entry.subject,
+        legacy_text: `${legacyCode} — ${entry.subject}.`,
+        new_text: `${newCode} — ${entry.subject} (verify current gazette wording on India Code).`,
+        key_changes: `Numbering updated from ${legacyCode} to ${newCode}.`,
+        india_code_url: entry.indiaCodeUrl,
+        kanoon_query: `${legacyCode} ${newCode}`,
+      };
+
+      setStatuteDrawerEntry(matched ?? fallback);
+      setStatuteDrawerTab(tab);
+    },
+    [],
   );
   const [simulation, setSimulation] = React.useState<SimulationOutline | null>(null);
   const [simLoading, setSimLoading] = React.useState(false);
@@ -2516,7 +2569,16 @@ export function ClearChamberApp({
                             {items.map((entry) => (
                               <div
                                 key={entry.id}
-                                className="w-full min-w-0 rounded-lg border border-[#E5BE73]/25 bg-[#1C060D]/80 p-3.5"
+                                role="button"
+                                tabIndex={0}
+                                onClick={() => openCrosswalkDrawer(entry, "compare")}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    openCrosswalkDrawer(entry, "compare");
+                                  }
+                                }}
+                                className="w-full min-w-0 cursor-pointer rounded-lg border border-[#E5BE73]/25 bg-[#1C060D]/80 p-3.5 transition hover:border-[#E5BE73]/60"
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                                   <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs font-bold">
@@ -2536,24 +2598,26 @@ export function ClearChamberApp({
                                   {entry.subject}
                                 </p>
                                 <div className="mt-3 flex flex-wrap gap-2">
-                                  <a
-                                    href={entry.indiaCodeUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      openCrosswalkDrawer(entry, "compare");
+                                    }}
                                     className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded border border-[#E5BE73]/30 bg-[#280A14] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#F8F4F0]"
                                   >
-                                    India Code
-                                    <ExternalLink className="h-3 w-3" />
-                                  </a>
-                                  <a
-                                    href={entry.kanoonUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded border border-[#E5BE73]/50/40 bg-[#E5BE73]/5 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#E5BE73]"
+                                    Compare Law
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      openCrosswalkDrawer(entry, "precedents");
+                                    }}
+                                    className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded border border-[#E5BE73]/40 bg-[#E5BE73]/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#E5BE73]"
                                   >
                                     Indian Kanoon
-                                    <ExternalLink className="h-3 w-3" />
-                                  </a>
+                                  </button>
                                 </div>
                               </div>
                             ))}
@@ -2568,7 +2632,7 @@ export function ClearChamberApp({
                                   <th className="py-2 pr-4">New Law (2023)</th>
                                   <th className="py-2 pr-4">Subject</th>
                                   <th className="py-2 text-right">
-                                    Official Sources
+                                    Reader Actions
                                   </th>
                                 </tr>
                               </thead>
@@ -2576,7 +2640,8 @@ export function ClearChamberApp({
                                 {items.map((entry) => (
                                   <tr
                                     key={entry.id}
-                                    className="hover:bg-[#1C060D]/80"
+                                    onClick={() => openCrosswalkDrawer(entry, "compare")}
+                                    className="cursor-pointer transition hover:bg-[#1C060D]/80"
                                   >
                                     <td className="py-2.5 pr-4 font-mono font-semibold text-[#F8F4F0] whitespace-nowrap">
                                       Sec {entry.legacySection} {entry.legacyAct}
@@ -2589,24 +2654,26 @@ export function ClearChamberApp({
                                     </td>
                                     <td className="py-2.5 text-right whitespace-nowrap">
                                       <div className="inline-flex items-center gap-1.5">
-                                        <a
-                                          href={entry.indiaCodeUrl}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="inline-flex items-center gap-1 rounded border border-[#E5BE73]/30 bg-[#280A14] px-2 py-1 font-mono text-[10px] font-semibold text-[#F8F4F0] hover:border-[#E5BE73]/45"
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            openCrosswalkDrawer(entry, "compare");
+                                          }}
+                                          className="inline-flex items-center gap-1 rounded border border-[#E5BE73]/30 bg-[#280A14] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#F8F4F0] transition hover:border-[#E5BE73]/60"
                                         >
-                                          India Code
-                                          <ExternalLink className="h-3 w-3" />
-                                        </a>
-                                        <a
-                                          href={entry.kanoonUrl}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="inline-flex items-center gap-1 rounded border border-[#E5BE73]/50/40 bg-[#E5BE73]/5 px-2 py-1 font-mono text-[10px] font-semibold text-[#E5BE73] hover:bg-[#E5BE73] hover:text-white"
+                                          Compare
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            openCrosswalkDrawer(entry, "precedents");
+                                          }}
+                                          className="inline-flex items-center gap-1 rounded border border-[#E5BE73]/40 bg-[#E5BE73]/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#E5BE73] transition hover:bg-[#E5BE73] hover:text-[#19050C]"
                                         >
                                           Indian Kanoon
-                                          <ExternalLink className="h-3 w-3" />
-                                        </a>
+                                        </button>
                                       </div>
                                     </td>
                                   </tr>
@@ -3095,6 +3162,12 @@ export function ClearChamberApp({
           </div>
         </div>
       ) : null}
+
+      <StatuteReaderDrawer
+        entry={statuteDrawerEntry}
+        initialTab={statuteDrawerTab}
+        onClose={() => setStatuteDrawerEntry(null)}
+      />
 
       {/* Clear Legal Disclaimer Footer */}
       <footer className="cc-safe-bottom mt-auto w-full border-t border-[#E5BE73]/25 bg-[#280A14]">

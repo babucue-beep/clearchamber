@@ -6,7 +6,16 @@ import {
   ALL_CODES_FILTERS,
   searchAllCodes,
   type AllCodesFamily,
+  type AllCodeRecord,
 } from "@/lib/allCodesSearch";
+import {
+  findStatuteMapping,
+  type StatuteMapping,
+} from "@/lib/statuteMappings";
+import {
+  StatuteReaderDrawer,
+  type ReaderDrawerTab,
+} from "@/components/StatuteReaderDrawer";
 
 export function FirmAllCodesSearch({
   externalFamily,
@@ -20,6 +29,36 @@ export function FirmAllCodesSearch({
     externalFamily ?? "ALL",
   );
   const [browseAll, setBrowseAll] = React.useState(true);
+  const [readerEntry, setReaderEntry] = React.useState<StatuteMapping | null>(null);
+  const [readerTab, setReaderTab] = React.useState<ReaderDrawerTab>("compare");
+
+  const openRecordDrawer = (rec: AllCodeRecord, tab: ReaderDrawerTab) => {
+    const matched = findStatuteMapping(rec.primaryLabel, rec.equivalentLabel);
+    const domain =
+      rec.family === "BNSS / CrPC"
+        ? "CrPC_BNSS"
+        : rec.family === "BSA / IEA"
+          ? "IEA_BSA"
+          : "IPC_BNS";
+
+    const fallback: StatuteMapping = {
+      domain,
+      legacy_code: rec.primaryLabel,
+      new_code: rec.equivalentLabel || rec.family,
+      subject: rec.subject,
+      legacy_text: rec.caseSynopsis,
+      new_text:
+        matched?.new_text ||
+        `${rec.caseSynopsis} (Verify current statutory wording on India Code.)`,
+      key_changes:
+        matched?.key_changes || `Mapped under ${rec.family} · ${rec.courtTag}.`,
+      india_code_url: rec.indiaCodeUrl,
+      kanoon_query: `${rec.primaryLabel} ${rec.equivalentLabel ?? ""} ${rec.subject}`.trim(),
+    };
+
+    setReaderEntry(matched ?? fallback);
+    setReaderTab(tab);
+  };
 
   React.useEffect(() => {
     if (externalFamily !== undefined) {
@@ -172,22 +211,27 @@ export function FirmAllCodesSearch({
               </div>
 
               <div className="mt-3.5 flex flex-wrap gap-2 border-t border-[#F8F4F0]/12 pt-3">
+                <button
+                  type="button"
+                  onClick={() => openRecordDrawer(rec, "compare")}
+                  className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#F8F4F0]/12 bg-[#240812]/80 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#F8F4F0] transition hover:border-[#E5BE73]/60 hover:text-[#E5BE73]"
+                >
+                  Compare Law
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openRecordDrawer(rec, "precedents")}
+                  className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-[#E5BE73]/12 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#E5BE73] transition hover:bg-[#E5BE73] hover:text-[#19050C]"
+                >
+                  Indian Kanoon
+                </button>
                 <a
                   href={rec.indiaCodeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#F8F4F0]/12 bg-[#240812]/80 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#F8F4F0] transition hover:border-[#E5BE73]/60 hover:text-[#E5BE73]"
+                  className="ml-auto inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 font-mono text-[10px] font-medium text-[#C8B2B9] transition hover:text-[#FCE5B2]"
                 >
                   India Code
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-                <a
-                  href={rec.kanoonUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-[#E5BE73]/12 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#E5BE73] transition hover:bg-[#E5BE73] hover:text-[#19050C]"
-                >
-                  Indian Kanoon
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
@@ -201,6 +245,12 @@ export function FirmAllCodesSearch({
         Act text or unverified citations are generated. Always verify official
         text on India Code and current precedent on Indian Kanoon before filing.
       </p>
+
+      <StatuteReaderDrawer
+        entry={readerEntry}
+        initialTab={readerTab}
+        onClose={() => setReaderEntry(null)}
+      />
     </section>
   );
 }
