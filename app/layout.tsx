@@ -28,6 +28,7 @@ export default function RootLayout({
     /^v/i,
     "",
   );
+  const buildSha = process.env.NEXT_PUBLIC_BUILD_SHA || "local";
 
   return (
     <html lang="en">
@@ -46,7 +47,11 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col bg-[#160508] font-sans text-[#F8F4F0] antialiased">
         <LaunchSplash />
         <div className="flex-1">{children}</div>
-        <footer className="no-print w-full border-t border-white/10 bg-[#160508] px-6 py-4 text-center font-mono text-xs tracking-wide text-[#F8F4F0]/60">
+        <footer
+          data-build-sha={buildSha}
+          title={`Build ${buildSha}`}
+          className="no-print w-full border-t border-white/10 bg-[#160508] px-6 py-4 text-center font-mono text-xs tracking-wide text-[#F8F4F0]/60"
+        >
           © {year} Bob-Labs · v{appVersion}
         </footer>
       </body>
