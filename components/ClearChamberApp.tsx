@@ -1228,9 +1228,9 @@ export function ClearChamberApp({
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Card 1: Citizen */}
-                <div className="flex flex-col justify-between rounded-xl border-2 border-[#0F5156]/25 bg-[#F7F6F2] p-5 transition hover:border-[#0F5156]">
+                <div className="flex flex-col justify-between rounded-xl border-2 border-[#E5BE73]/25 bg-[#280A14] p-5 transition hover:border-[#E5BE73]">
                   <div>
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0F5156]">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E5BE73]">
                       Citizen Desk · Self-Help
                     </p>
                     <h3 className="mt-1.5 font-serif text-xl font-bold text-[#F8F4F0]">
@@ -1244,16 +1244,16 @@ export function ClearChamberApp({
                   <button
                     type="button"
                     onClick={() => handleChooseOnboardingMode("b2c_citizen")}
-                    className="mt-5 inline-flex items-center justify-center rounded-lg bg-[#0F5156] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0B3E42]"
+                    className="mt-5 inline-flex items-center justify-center rounded-lg bg-[#E5BE73] px-4 py-2.5 text-sm font-semibold text-[#19050C] transition hover:bg-[#FCE5B2]"
                   >
                     Open Citizen Desk
                   </button>
                 </div>
 
                 {/* Card 2: Firm / Advocate */}
-                <div className="flex flex-col justify-between rounded-sm border-2 border-[#E5BE73]/45/25 bg-[#280A14] p-5 transition hover:border-[#E5BE73]/45">
+                <div className="flex flex-col justify-between rounded-sm border-2 border-[#E5BE73]/25 bg-[#280A14] p-5 transition hover:border-[#E5BE73]/45">
                   <div>
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7C5B1D]">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E5BE73]">
                       Firm Registry · B2B Triage
                     </p>
                     <h3 className="mt-1.5 font-serif text-xl font-bold text-[#F8F4F0]">
@@ -1281,7 +1281,7 @@ export function ClearChamberApp({
             <div
               role="status"
               aria-live="polite"
-              className="no-print cc-sheet-reset mb-4 flex items-center justify-between gap-3 rounded-lg border border-[#E5BE73]/45/20 bg-[#1B060D] px-4 py-2.5 text-xs font-medium text-[#FFFEF9] shadow-md"
+              className="no-print cc-sheet-reset mb-4 flex items-center justify-between gap-3 rounded-lg border border-[#E5BE73]/20 bg-[#1B060D] px-4 py-2.5 text-xs font-medium text-[#FFFEF9] shadow-md"
             >
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#DFC17E]" />
@@ -1815,7 +1815,7 @@ export function ClearChamberApp({
                               onClick={() =>
                                 setShowCitizenStatutes((prev) => !prev)
                               }
-                              className="no-print rounded-lg border border-[#0F5156]/40 bg-[#0F5156]/5 px-3 py-1.5 font-mono text-[10.5px] font-semibold text-[#0F5156] transition hover:bg-[#0F5156] hover:text-white"
+                              className="no-print rounded-lg border border-[#E5BE73]/40 bg-[#E5BE73]/5 px-3 py-1.5 font-mono text-[10.5px] font-semibold text-[#E5BE73] transition hover:bg-[#E5BE73] hover:text-[#19050C]"
                             >
                               {showCitizenStatutes
                                 ? "Hide Law Sections"
@@ -1838,7 +1838,7 @@ export function ClearChamberApp({
                                         {law.sectionLabel}
                                       </span>
                                       {law.equivalentLabel ? (
-                                        <span className="rounded border border-[#B48A3E]/55 bg-[#B48A3E]/10 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#7C5B1D]">
+                                        <span className="rounded border border-[#B48A3E]/55 bg-[#B48A3E]/10 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#E5BE73]">
                                           {law.equivalentLabel}
                                         </span>
                                       ) : null}
@@ -1894,7 +1894,7 @@ export function ClearChamberApp({
                         ) : (
                           <p className="mt-2 text-xs text-[#C8B2B9]">
                             Kept collapsed for easier reading. Click{" "}
-                            <strong className="text-[#0F5156]">
+                            <strong className="text-[#E5BE73]">
                               Show Law Sections
                             </strong>{" "}
                             to view BNS/BNSS/BSA crosswalks and official links.
@@ -2524,7 +2524,7 @@ export function ClearChamberApp({
                                       {entry.legacyAct} {entry.legacySection}
                                     </span>
                                     <span className="text-[#C8B2B9]">→</span>
-                                    <span className="text-[#7C5B1D]">
+                                    <span className="text-[#E5BE73]">
                                       {entry.newAct} {entry.newSection}
                                     </span>
                                   </div>
@@ -2581,7 +2581,7 @@ export function ClearChamberApp({
                                     <td className="py-2.5 pr-4 font-mono font-semibold text-[#F8F4F0] whitespace-nowrap">
                                       Sec {entry.legacySection} {entry.legacyAct}
                                     </td>
-                                    <td className="py-2.5 pr-4 font-mono font-semibold text-[#7C5B1D] whitespace-nowrap">
+                                    <td className="py-2.5 pr-4 font-mono font-semibold text-[#E5BE73] whitespace-nowrap">
                                       ↔ Sec {entry.newSection} {entry.newAct}
                                     </td>
                                     <td className="py-2.5 pr-4 text-[#E5D8DC]">
@@ -2731,7 +2731,7 @@ export function ClearChamberApp({
                           </p>
                         </div>
                         {chamber.clearChamberFirmPartner ? (
-                          <span className="shrink-0 rounded border border-[#B48A3E]/60 bg-[#B48A3E]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#7C5B1D]">
+                          <span className="shrink-0 rounded border border-[#B48A3E]/60 bg-[#B48A3E]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#E5BE73]">
                             ClearChamber Firm Mode
                           </span>
                         ) : null}

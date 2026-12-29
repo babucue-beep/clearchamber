@@ -141,7 +141,7 @@ export function LanguagePicker({
               if (items.length === 0) return null;
               return (
                 <div key={group} className="mb-2 last:mb-0">
-                  <p className="px-2.5 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-[#7C5B1D]">
+                  <p className="px-2.5 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-[#E5BE73]">
                     {title}
                   </p>
                   {items.map((lang) => {

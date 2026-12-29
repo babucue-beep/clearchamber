@@ -26,7 +26,7 @@ const STAMP_COLORS: Record<StampVariant, { ink: string; border: string; bg: stri
     bg: "rgba(30, 58, 138, 0.04)",
   },
   citizen: {
-    ink: "#0F5156",
+    ink: "#E5BE73",
     border: "rgba(15, 81, 86, 0.72)",
     bg: "rgba(15, 81, 86, 0.05)",
   },
