@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-serif: var(--font-serif), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-sans), "Inter", system-ui, sans-serif;
-  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 *,
@@ -13,84 +13,85 @@
 }
 
 :root {
-  --cc-canvas: #f5f7fa;
-  --cc-paper: #ffffff;
-  --cc-paper-muted: #f8fafc;
-  --cc-border: #e2e8f0;
-  --cc-border-strong: #cbd5e1;
-  --cc-text: #111827;
-  --cc-accent: #2563eb;
-  --cc-accent-hover: #1d4ed8;
-  --cc-accent-soft: #eff4ff;
-  --cc-verified-bg: #ecfdf3;
-  --cc-verified-fg: #027a48;
-  --cc-warn-bg: #fffaeb;
-  --cc-warn-fg: #b54708;
-  --cc-slate: #475569;
-  --cc-slate-muted: #64748b;
-  --cc-card-radius: 0.75rem;
+  --cc-canvas: #160508;
+  --cc-paper: rgba(42, 9, 21, 0.78);
+  --cc-paper-muted: rgba(24, 6, 12, 0.72);
+  --cc-border: rgba(248, 244, 240, 0.12);
+  --cc-border-strong: rgba(229, 190, 115, 0.28);
+  --cc-text: #f8f4f0;
+  --cc-accent: #e5be73;
+  --cc-accent-hover: #fce5b2;
+  --cc-accent-soft: rgba(229, 190, 115, 0.14);
+  --cc-verified-bg: rgba(16, 185, 129, 0.14);
+  --cc-verified-fg: #6ee7b7;
+  --cc-warn-bg: rgba(229, 190, 115, 0.14);
+  --cc-warn-fg: #fce5b2;
+  --cc-slate: #e5d8dc;
+  --cc-slate-muted: #c8b2b9;
+  --cc-card-radius: 1.25rem;
 }
 
-[data-mode="citizen"] {
-  --cc-canvas: #f5f7fa;
-  --cc-paper: #ffffff;
-  --cc-paper-muted: #f8fafc;
-  --cc-border: #e2e8f0;
-  --cc-border-strong: #cbd5e1;
-  --cc-accent: #2563eb;
-  --cc-accent-hover: #1d4ed8;
-  --cc-accent-soft: #eff4ff;
-  --cc-card-radius: 0.75rem;
-}
-
+[data-mode="citizen"],
 [data-mode="firm"] {
-  --cc-canvas: #f5f7fa;
-  --cc-paper: #ffffff;
-  --cc-paper-muted: #f8fafc;
-  --cc-border: #e2e8f0;
-  --cc-border-strong: #cbd5e1;
-  --cc-accent: #1d4ed8;
-  --cc-accent-hover: #1e40af;
-  --cc-accent-soft: #eff4ff;
-  --cc-card-radius: 0.75rem;
+  --cc-canvas: #160508;
+  --cc-paper: rgba(42, 9, 21, 0.78);
+  --cc-paper-muted: rgba(24, 6, 12, 0.72);
+  --cc-border: rgba(248, 244, 240, 0.12);
+  --cc-border-strong: rgba(229, 190, 115, 0.28);
+  --cc-accent: #e5be73;
+  --cc-accent-hover: #fce5b2;
+  --cc-accent-soft: rgba(229, 190, 115, 0.14);
+  --cc-card-radius: 1.25rem;
 }
 
 html,
 body {
-  background-color: var(--cc-canvas);
-  color: var(--cc-text);
+  background-color: #160508;
+  color: #f8f4f0;
   max-width: 100%;
   overflow-x: clip;
   overflow-wrap: anywhere;
   -webkit-text-size-adjust: 100%;
 }
 
-/* Clean Provakil top hairline ribbons */
+/* Signature subtle Deep Burgundy radial wash */
+.cc-burgundy-bg {
+  background: radial-gradient(
+    circle at 50% 0%,
+    #4a1023 0%,
+    #250812 42%,
+    #160508 100%
+  );
+}
+
+/* Hairline accent ribbons */
 .cc-ribbon-citizen {
-  height: 3px;
+  height: 2px;
   width: 100%;
-  background: linear-gradient(90deg, #2563eb 0%, #0d9488 100%);
+  background: linear-gradient(90deg, #8e2a48 0%, #e5be73 50%, #fce5b2 100%);
 }
 
 .cc-ribbon-firm {
-  height: 3px;
+  height: 2px;
   width: 100%;
-  background-color: #1d4ed8;
+  background: linear-gradient(90deg, #e5be73 0%, #b48a3e 100%);
 }
 
 .cc-mode-card {
   background-color: var(--cc-paper);
   border-radius: var(--cc-card-radius);
   border-color: var(--cc-border-strong);
+  backdrop-filter: blur(18px);
 }
 
 .cc-mode-btn {
-  background-color: var(--cc-accent);
-  color: #ffffff;
+  background-color: #e5be73;
+  color: #19050c;
+  font-weight: 600;
 }
 
 .cc-mode-btn:hover:not(:disabled) {
-  background-color: var(--cc-accent-hover);
+  background-color: #fce5b2;
 }
 
 /* Launch Splash Star Twinkle & Metallic Rim-Light Sheen */
@@ -131,10 +132,10 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(245, 208, 97, 0.0) 35%,
+    rgba(245, 208, 97, 0) 35%,
     rgba(245, 208, 97, 0.28) 50%,
     rgba(255, 254, 249, 0.18) 56%,
-    rgba(245, 208, 97, 0.0) 70%,
+    rgba(245, 208, 97, 0) 70%,
     transparent 100%
   );
   animation: ccRimSheen 2.4s ease-in-out infinite;
@@ -171,68 +172,47 @@ body {
   display: none;
 }
 
-/* Authentic court-filing double-line rules */
+/* Dark burgundy editorial double-line rules */
 .legal-rule-top {
-  border-top: 3px double rgba(15, 23, 42, 0.72);
+  border-top: 3px double rgba(229, 190, 115, 0.42);
 }
 
 .legal-rule-bottom {
-  border-bottom: 3px double rgba(15, 23, 42, 0.72);
+  border-bottom: 3px double rgba(229, 190, 115, 0.42);
 }
 
 .legal-header-rule {
   position: relative;
-  border-top: 2px solid #0f172a;
-  border-bottom: 1px solid #0f172a;
+  border-top: 1px solid rgba(229, 190, 115, 0.5);
+  border-bottom: 1px solid rgba(229, 190, 115, 0.3);
 }
 
 .legal-header-rule::before {
   content: "";
   display: block;
   height: 1px;
-  background-color: rgba(15, 23, 42, 0.25);
+  background-color: rgba(248, 244, 240, 0.14);
   margin-top: 2px;
 }
 
-/* Subtle left-margin legal-pad / filing-sheet hairline */
+/* Subtle gold-margin dark burgundy sheet */
 .legal-margin-sheet {
   position: relative;
-  background-color: var(--cc-paper);
-  background-image: linear-gradient(
-    to right,
-    transparent 0,
-    transparent 2.15rem,
-    rgba(153, 27, 27, 0.14) 2.15rem,
-    rgba(153, 27, 27, 0.14) 2.22rem,
-    transparent 2.22rem
-  );
+  background-color: rgba(42, 9, 21, 0.78);
+  backdrop-filter: blur(18px);
 }
 
-@media (max-width: 640px) {
-  .legal-margin-sheet {
-    background-image: linear-gradient(
-      to right,
-      transparent 0,
-      transparent 1.15rem,
-      rgba(153, 27, 27, 0.14) 1.15rem,
-      rgba(153, 27, 27, 0.14) 1.22rem,
-      transparent 1.22rem
-    );
-  }
-}
-
-/* Slight tactile ink grain on rubber stamps */
+/* Refined stamp glow for dark surfaces */
 .rubber-stamp {
-  mix-blend-mode: multiply;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
-  filter: contrast(1.04);
+  box-shadow: inset 0 0 0 1px rgba(229, 190, 115, 0.25);
+  filter: contrast(1.06);
 }
 
-/* Subtle fresh-start animation when switching Citizen ↔ Firm mode */
+/* Subtle transition animation when switching Citizen ↔ Firm mode */
 @keyframes ccSheetReset {
   0% {
-    opacity: 0.55;
-    transform: translateY(4px) scale(0.992);
+    opacity: 0.45;
+    transform: translateY(8px) scale(0.992);
   }
   100% {
     opacity: 1;
@@ -241,10 +221,10 @@ body {
 }
 
 .cc-sheet-reset {
-  animation: ccSheetReset 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ccSheetReset 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Print-ready A4 Court Brief styling */
+/* Print-ready A4 Court Brief styling (always crisp paper for physical print) */
 @page {
   size: A4;
   margin: 14mm;
@@ -272,6 +252,7 @@ body {
     border: 1px solid #0f172a !important;
     box-shadow: none !important;
     background: #fffef9 !important;
+    color: #0f172a !important;
     padding: 20px !important;
     break-inside: avoid;
   }

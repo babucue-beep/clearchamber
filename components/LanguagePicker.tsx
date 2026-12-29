@@ -81,13 +81,13 @@ export function LanguagePicker({
         aria-label="Select court language"
         className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-xs font-semibold leading-none transition ${
           inverted
-            ? "border-white/25 bg-white/10 text-white hover:border-[#DFC17E] hover:bg-white/20"
-            : "border-[#E2E8F0] bg-[#FFFFFF] text-[#0F172A] hover:border-[#0F172A] hover:bg-[#F8FAFC]"
+            ? "border-white/25 bg-[#240812]/80/10 text-white hover:border-[#DFC17E] hover:bg-[#2C0B16]/20"
+            : "border-[#F8F4F0]/12 bg-[#240812]/80 text-[#F8F4F0] hover:border-[#E5BE73]/45 hover:bg-[#F8F4F0]/[0.06]"
         }`}
       >
         <Globe
           className={`h-3.5 w-3.5 shrink-0 ${
-            inverted ? "text-[#DFC17E]" : "text-[#1E3A5F]"
+            inverted ? "text-[#DFC17E]" : "text-[#E5BE73]"
           }`}
           aria-hidden="true"
         />
@@ -96,7 +96,7 @@ export function LanguagePicker({
         </span>
         <span
           className={`hidden sm:inline ${
-            inverted ? "text-white/40" : "text-[#C9C4B8]"
+            inverted ? "text-white/40" : "text-[#E5BE73]/45"
           }`}
         >
           ·
@@ -106,7 +106,7 @@ export function LanguagePicker({
         </span>
         <ChevronDown
           className={`h-3.5 w-3.5 shrink-0 transition-transform ${
-            inverted ? "text-white/75" : "text-[#64748B]"
+            inverted ? "text-white/75" : "text-[#C8B2B9]"
           } ${open ? "rotate-180" : ""}`}
           aria-hidden="true"
         />
@@ -116,21 +116,21 @@ export function LanguagePicker({
         <div
           role="dialog"
           aria-label="Court Language Registry"
-          className="absolute right-0 top-full z-50 mt-2 w-[min(320px,calc(100vw-24px))] overflow-hidden rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] shadow-[0_12px_36px_rgba(15,23,42,0.14)] sm:w-[340px]"
+          className="absolute right-0 top-full z-50 mt-2 w-[min(320px,calc(100vw-24px))] overflow-hidden rounded-xl border border-[#E5BE73]/30 bg-[#280A14] shadow-[0_12px_36px_rgba(15,23,42,0.14)] sm:w-[340px]"
         >
-          <div className="border-b border-[#E2DFD7] bg-[#F8F6F0] p-2.5">
-            <p className="mb-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#64748B]">
+          <div className="border-b border-[#F8F4F0]/12 bg-[#1C060D]/80 p-2.5">
+            <p className="mb-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.2em] text-[#C8B2B9]">
               Court Language Registry · 22 + English
             </p>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#C8B2B9]" />
               <input
                 ref={searchInputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search language or script..."
-                className="w-full rounded-md border border-[#C9C4B8] bg-[#FFFEF9] py-1.5 pl-8 pr-2.5 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:outline-none"
+                className="w-full rounded-md border border-[#E5BE73]/30 bg-[#280A14] py-1.5 pl-8 pr-2.5 text-xs text-[#F8F4F0] placeholder:text-[#B69BA4]/60 focus:border-[#E5BE73]/45 focus:outline-none"
               />
             </div>
           </div>
@@ -155,8 +155,8 @@ export function LanguagePicker({
                         onClick={() => handleChoose(lang)}
                         className={`flex w-full items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition ${
                           isActive
-                            ? "bg-[#0F172A] text-[#FFFEF9]"
-                            : "text-[#0F172A] hover:bg-[#F2F0EB]"
+                            ? "bg-[#1B060D] text-[#FFFEF9]"
+                            : "text-[#F8F4F0] hover:bg-[#2C0B16]"
                         }`}
                       >
                         <div className="min-w-0 flex-1">
@@ -167,7 +167,7 @@ export function LanguagePicker({
                             <span
                               dir={lang.dir}
                               className={`text-xs ${
-                                isActive ? "text-[#DFC17E]" : "text-[#475569]"
+                                isActive ? "text-[#DFC17E]" : "text-[#D8C7CB]"
                               }`}
                             >
                               {lang.nativeName}
@@ -176,8 +176,8 @@ export function LanguagePicker({
                               <span
                                 className={`rounded px-1 font-mono text-[8.5px] uppercase ${
                                   isActive
-                                    ? "bg-white/15 text-white"
-                                    : "bg-[#F1F5F9] text-[#64748B]"
+                                    ? "bg-[#240812]/80/15 text-white"
+                                    : "bg-[#2B0A16]/80 text-[#C8B2B9]"
                                 }`}
                               >
                                 RTL
@@ -186,7 +186,7 @@ export function LanguagePicker({
                           </div>
                           <p
                             className={`mt-0.5 truncate font-mono text-[9.5px] ${
-                              isActive ? "text-[#FFFEF9]/75" : "text-[#64748B]"
+                              isActive ? "text-[#FFFEF9]/75" : "text-[#C8B2B9]"
                             }`}
                           >
                             {lang.courtStatus}
@@ -202,7 +202,7 @@ export function LanguagePicker({
               );
             })}
             {filtered.length === 0 ? (
-              <p className="px-3 py-6 text-center text-xs text-[#64748B]">
+              <p className="px-3 py-6 text-center text-xs text-[#C8B2B9]">
                 No matching language found.
               </p>
             ) : null}

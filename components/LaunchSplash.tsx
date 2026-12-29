@@ -77,16 +77,16 @@ export function LaunchSplash() {
       role="status"
       aria-live="polite"
       aria-label="ClearChamber loading"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0F172A] px-6 text-center transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#160508] px-6 text-center transition-opacity duration-500 ${
         fading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      {/* Subtle radial navy ambient backdrop */}
+      {/* Subtle radial burgundy & gold ambient backdrop */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle at center, rgba(180,138,62,0.14) 0%, rgba(15,23,42,0) 58%)",
+            "radial-gradient(circle at center, rgba(229,190,115,0.14) 0%, rgba(74,16,35,0.28) 38%, rgba(22,5,8,0) 68%)",
         }}
         aria-hidden="true"
       />
@@ -119,7 +119,7 @@ export function LaunchSplash() {
         </svg>
 
         {/* Still Shield Logo with Metallic Rim-Light Sheen */}
-        <div className="relative overflow-hidden rounded-3xl border border-[#B48A3E]/55 bg-[#0F172A] p-2 shadow-[0_0_50px_rgba(180,138,62,0.22)]">
+        <div className="relative overflow-hidden rounded-3xl border border-[#E5BE73]/45 bg-[#230812] p-2 shadow-[0_0_50px_rgba(229,190,115,0.22)]">
           <img
             src="/clearchamber-logo.png?v=3"
             alt="Clear Chamber"

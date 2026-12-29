@@ -65,20 +65,20 @@ export function NoticeStagePipeline({
   const activeDetail = PIPELINE_STEPS.find((s) => s.id === selectedStep);
 
   return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 sm:p-5">
+    <div className="rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-[#111827]">
+        <p className="text-xs font-semibold text-[#F8F4F0]">
           Notice Stage Pipeline
         </p>
-        <span className="rounded-full bg-[#EFF4FF] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#2563EB]">
+        <span className="rounded-full bg-[#E5BE73]/12 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#E5BE73]">
           {progressPct}% Complete
         </span>
       </div>
 
       {/* Animated Blue Progress Rail */}
-      <div className="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+      <div className="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[rgba(248,244,240,0.14)]">
         <div
-          className="h-full rounded-full bg-[#2563EB] transition-all duration-500 ease-out"
+          className="h-full rounded-full bg-[#E5BE73] transition-all duration-500 ease-out"
           style={{ width: `${progressPct}%` }}
         />
       </div>
@@ -98,12 +98,12 @@ export function NoticeStagePipeline({
               }
               className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
                 isSelected
-                  ? "border-[#2563EB] bg-[#EFF4FF] text-[#1D4ED8]"
+                  ? "border-[#E5BE73]/55 bg-[#E5BE73]/12 text-[#E5BE73]"
                   : isDone
-                    ? "border-[#A6F4C5] bg-[#ECFDF3] text-[#027A48]"
+                    ? "border-[#A6F4C5] bg-[#10B981]/14 text-[#6EE7B7]"
                     : isCurrent
-                      ? "border-[#2563EB]/40 bg-[#EFF4FF] text-[#2563EB]"
-                      : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1]"
+                      ? "border-[#E5BE73]/55/40 bg-[#E5BE73]/12 text-[#E5BE73]"
+                      : "border-[#F8F4F0]/12 bg-[#1C060D]/80 text-[#D8C7CB] hover:border-[#E5BE73]/25"
               }`}
             >
               {isDone ? (
@@ -120,8 +120,8 @@ export function NoticeStagePipeline({
       </div>
 
       {activeDetail ? (
-        <p className="mt-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs text-[#475569]">
-          <strong className="font-semibold text-[#111827]">
+        <p className="mt-2.5 rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 px-3 py-2 text-xs text-[#D8C7CB]">
+          <strong className="font-semibold text-[#F8F4F0]">
             Step {activeDetail.id} · {activeDetail.short}:
           </strong>{" "}
           {activeDetail.detail}
@@ -136,9 +136,9 @@ const SEGMENT_META: Array<{
   color: string;
   short: string;
 }> = [
-  { family: "BNS / IPC", color: "#2563EB", short: "BNS/IPC" },
-  { family: "BNSS / CrPC", color: "#0D9488", short: "BNSS/CrPC" },
-  { family: "BSA / IEA", color: "#6366F1", short: "BSA/IEA" },
+  { family: "BNS / IPC", color: "#E5BE73", short: "BNS/IPC" },
+  { family: "BNSS / CrPC", color: "#FCE5B2", short: "BNSS/CrPC" },
+  { family: "BSA / IEA", color: "#D47A96", short: "BSA/IEA" },
   { family: "Special Acts", color: "#F59E0B", short: "Special" },
 ];
 
@@ -158,7 +158,7 @@ export function CodesBreakdownBar({
   return (
     <div className="w-full min-w-0">
       <div
-        className={`flex w-full overflow-hidden rounded-full bg-[#E2E8F0] ${
+        className={`flex w-full overflow-hidden rounded-full bg-[rgba(248,244,240,0.14)] ${
           compact ? "h-2" : "h-3"
         }`}
         role="group"
@@ -186,14 +186,14 @@ export function CodesBreakdownBar({
               key={seg.family}
               type="button"
               onClick={() => onSelectFamily(seg.family)}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[10.5px] font-medium text-[#475569] transition hover:border-[#2563EB] hover:bg-[#EFF4FF] hover:text-[#1D4ED8]"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#F8F4F0]/12 bg-[#1C060D]/80 px-2 py-1 text-[10.5px] font-medium text-[#D8C7CB] transition hover:border-[#E5BE73]/60 hover:bg-[#E5BE73]/15 hover:text-[#FCE5B2]"
             >
               <span
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: seg.color }}
               />
               <span>{seg.short}</span>
-              <span className="font-mono font-semibold text-[#111827]">
+              <span className="font-mono font-semibold text-[#F8F4F0]">
                 {seg.count}
               </span>
             </button>
@@ -231,7 +231,7 @@ export function BarCouncilRadialMeter({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#E2E8F0"
+          stroke="rgba(248,244,240,0.14)"
           strokeWidth={stroke}
         />
         <circle
@@ -246,7 +246,7 @@ export function BarCouncilRadialMeter({
           strokeLinecap="round"
         />
       </svg>
-      <span className="absolute font-mono text-[9.5px] font-bold text-[#027A48]">
+      <span className="absolute font-mono text-[9.5px] font-bold text-[#6EE7B7]">
         {pct}%
       </span>
     </div>
@@ -266,10 +266,10 @@ export function DeadlineTimeline({
     {
       title: "Notice Date",
       subtitle: hasResult ? "Text parsed locally" : "Paste notice to begin",
-      dotClass: hasResult ? "bg-[#027A48]" : "bg-[#94A3B8]",
+      dotClass: hasResult ? "bg-[#6EE7B7]" : "bg-[#94A3B8]",
       badgeClass: hasResult
-        ? "bg-[#ECFDF3] text-[#027A48]"
-        : "bg-[#F8FAFC] text-[#475569]",
+        ? "bg-[#10B981]/14 text-[#6EE7B7]"
+        : "bg-[#1C060D]/80 text-[#D8C7CB]",
       badgeText: hasResult ? "Logged" : "Pending",
     },
     {
@@ -279,8 +279,8 @@ export function DeadlineTimeline({
         : "Check reply deadlines",
       dotClass: hasResult ? "bg-[#B54708]" : "bg-[#CBD5E1]",
       badgeClass: hasResult
-        ? "bg-[#FFFAEB] text-[#B54708]"
-        : "bg-[#F8FAFC] text-[#475569]",
+        ? "bg-[#E5BE73]/14 text-[#FCE5B2]"
+        : "bg-[#1C060D]/80 text-[#D8C7CB]",
       badgeText: hasResult ? "Review" : "Upcoming",
     },
     {
@@ -294,24 +294,24 @@ export function DeadlineTimeline({
               : `${nextDateText} · ${Math.abs(daysAway)}d ago`
           : nextDateText
         : "No date detected yet",
-      dotClass: nextDateText ? "bg-[#2563EB]" : "bg-[#CBD5E1]",
+      dotClass: nextDateText ? "bg-[#E5BE73]" : "bg-[#CBD5E1]",
       badgeClass: nextDateText
-        ? "bg-[#EFF4FF] text-[#1D4ED8]"
-        : "bg-[#F8FAFC] text-[#475569]",
+        ? "bg-[#E5BE73]/12 text-[#E5BE73]"
+        : "bg-[#1C060D]/80 text-[#D8C7CB]",
       badgeText: nextDateText ? "Scheduled" : "TBD",
     },
   ];
 
   return (
-    <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 sm:p-5">
+    <div className="rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-sm font-semibold text-[#111827]">
-          <Clock className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+        <p className="flex items-center gap-1.5 text-sm font-semibold text-[#F8F4F0]">
+          <Clock className="h-4 w-4 text-[#E5BE73]" aria-hidden="true" />
           Notice &amp; Deadline Timeline
         </p>
       </div>
 
-      <ol className="relative mt-4 space-y-4 border-l border-[#E2E8F0] pl-4">
+      <ol className="relative mt-4 space-y-4 border-l border-[#F8F4F0]/12 pl-4">
         {nodes.map((node) => (
           <li key={node.title} className="relative">
             <span
@@ -319,7 +319,7 @@ export function DeadlineTimeline({
               aria-hidden="true"
             />
             <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <span className="text-xs font-semibold text-[#111827]">
+              <span className="text-xs font-semibold text-[#F8F4F0]">
                 {node.title}
               </span>
               <span
@@ -328,7 +328,7 @@ export function DeadlineTimeline({
                 {node.badgeText}
               </span>
             </div>
-            <p className="mt-0.5 font-mono text-[11px] text-[#475569]">
+            <p className="mt-0.5 font-mono text-[11px] text-[#D8C7CB]">
               {node.subtitle}
             </p>
           </li>

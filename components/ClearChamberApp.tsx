@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   BookOpen,
@@ -854,273 +856,278 @@ export function ClearChamberApp({
   return (
     <div
       data-mode={isFirm ? "firm" : "citizen"}
-      className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-[#F5F7FA] text-[#111827] transition-colors duration-200"
+      className="cc-burgundy-bg relative flex min-h-screen w-full max-w-full flex-col overflow-x-clip text-[#F8F4F0] transition-colors duration-300"
     >
-      {/* Mode-Specific Top Hairline */}
+      {/* Subtle Ambient Gold Glow */}
       <div
-        className={isFirm ? "cc-ribbon-firm" : "cc-ribbon-citizen"}
+        className="pointer-events-none fixed left-1/2 top-0 -z-0 h-[420px] w-[520px] -translate-x-1/2 rounded-full bg-[#B94668]/16 blur-[120px]"
         aria-hidden="true"
       />
-      {/* Top Bar — Pure Provakil White (#FFFFFF) */}
-      <header className="cc-safe-top relative z-20 w-full border-b border-[#E2E8F0] bg-[#FFFFFF] text-[#111827]">
-        <div className="flex h-[68px] items-center justify-between gap-2 px-3 sm:h-[70px] sm:gap-3 sm:px-6">
-          {/* Left: Sidebar Toggle + Gold-Star Shield Crest */}
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <button
+
+      {/* Minimal Floating Menu Trigger (zero fixed top header eating vertical space) */}
+      <motion.button
+        type="button"
+        onClick={() => setMobileMenuOpen(true)}
+        aria-label="Open navigation menu"
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.96 }}
+        className="no-print fixed right-4 top-4 z-40 inline-flex h-11 items-center gap-2 rounded-full border border-[#E5BE73]/30 bg-[#230812]/80 px-4 text-xs font-medium uppercase tracking-[0.2em] text-[#F8F4F0] shadow-[0_12px_36px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-colors hover:border-[#E5BE73]/70 sm:right-7 sm:top-6"
+      >
+        <Menu className="h-4 w-4 text-[#E5BE73]" aria-hidden="true" />
+        <span className="hidden sm:inline">Menu</span>
+      </motion.button>
+
+      {/* Spacious Animated Right-Side Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen ? (
+          <div className="no-print fixed inset-0 z-50">
+            <motion.button
               type="button"
-              onClick={() => setSidebarOpen((prev) => !prev)}
-              aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] transition hover:border-[#2563EB] hover:text-[#2563EB] lg:inline-flex"
-            >
-              {sidebarOpen ? (
-                <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] transition hover:border-[#2563EB] hover:text-[#2563EB] lg:hidden"
-            >
-              <Menu className="h-4 w-4" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveView("reader")}
-              className="min-w-0 flex-1 text-left focus:outline-none"
-            >
-              <ClearChamberLogo
-                size="md"
-                subtitle={ui.subtitle}
-                sparkle={logoSparkle}
-              />
-            </button>
-          </div>
-
-          {/* Center: Mode Switcher + Local Engine Pill */}
-          <div className="hidden items-center gap-3 md:flex">
-            <div
-              role="group"
-              aria-label="Workspace mode"
-              className="flex items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1"
-            >
-              <button
-                type="button"
-                onClick={() => handleSwitchMode("b2c_citizen")}
-                className={`inline-flex min-h-[32px] items-center justify-center whitespace-nowrap rounded-md px-3.5 py-1 text-xs font-semibold leading-none transition ${
-                  !isFirm
-                    ? "bg-[#2563EB] text-white"
-                    : "text-[#475569] hover:text-[#111827]"
-                }`}
-              >
-                Citizen
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSwitchMode("b2b_firm")}
-                className={`inline-flex min-h-[32px] items-center justify-center whitespace-nowrap rounded-md px-3.5 py-1 text-xs font-semibold leading-none transition ${
-                  isFirm
-                    ? "bg-[#1D4ED8] text-white"
-                    : "text-[#475569] hover:text-[#111827]"
-                }`}
-              >
-                Firm
-              </button>
-            </div>
-
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF3] px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#027A48]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#027A48]" />
-              0-TOKEN LOCAL
-            </span>
-          </div>
-
-          {/* Right: Language Registry + Single Load Sample + Reset */}
-          <div className="flex shrink-0 items-center gap-2">
-            <LanguagePicker
-              activeLanguage={activeLang}
-              onSelect={handleSelectLanguage}
+              aria-label="Close navigation"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.24 }}
+              onClick={() => setMobileMenuOpen(false)}
+              className="fixed inset-0 bg-[#0E0307]/70 backdrop-blur-sm"
             />
-            <button
-              type="button"
-              onClick={() => handleLoadSample()}
-              className="hidden min-h-[36px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2563EB] px-3.5 py-1.5 text-xs font-semibold leading-none text-white transition hover:bg-[#1D4ED8] sm:inline-flex"
+            <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="ClearChamber workspace navigation"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 280, damping: 32 }}
+              className="fixed inset-y-0 right-0 flex w-full max-w-sm flex-col justify-between border-l border-[#E5BE73]/25 bg-gradient-to-b from-[#2A0915] via-[#1C060E] to-[#130409] p-6 text-[#F8F4F0] shadow-2xl sm:p-8"
             >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {ui.loadSample}
-            </button>
-            <button
-              type="button"
-              onClick={handleReset}
-              aria-label={ui.clear}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] text-xs font-medium leading-none text-[#475569] transition hover:border-[#2563EB] hover:text-[#2563EB] sm:w-auto sm:px-3"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">{ui.clear}</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile Drawer */}
-      {mobileMenuOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            type="button"
-            aria-label="Close navigation"
-            onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 bg-[#0F172A]/35 backdrop-blur-[1px]"
-          />
-          <aside className="fixed inset-y-0 left-0 flex w-72 flex-col border-r border-[#D8D3C8] bg-[#FFFEF9] p-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#E2DFD7] pb-4">
-              <ClearChamberLogo size="sm" />
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#D8D3C8] text-[#475569]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <nav className="mt-4 flex flex-col gap-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={item.onClick}
-                    className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                      item.active
-                        ? "bg-[#0F172A] text-[#FFFEF9]"
-                        : "text-[#475569] hover:bg-[#F2F0EB] hover:text-[#0F172A]"
-                    }`}
+              <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar">
+                <div className="flex items-center justify-between border-b border-[#F8F4F0]/12 pb-5">
+                  <Link
+                    href="/"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="focus:outline-none"
                   >
-                    <span className="flex items-center gap-2.5">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      {item.label}
-                    </span>
-                    {item.badge ? (
-                      <span
-                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
+                    <ClearChamberLogo size="sm" subtitle="HOME" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-label="Close menu"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#F8F4F0]/15 bg-[#F8F4F0]/5 text-[#F8F4F0] transition hover:border-[#E5BE73]/60"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {/* Mode Switcher with shared layoutId */}
+                <div className="mt-6">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#C8B2B9]">
+                    Workspace Mode
+                  </p>
+                  <div className="relative mt-2.5 inline-flex w-full rounded-full border border-[#F8F4F0]/15 bg-[#120308]/70 p-1">
+                    {(["b2c_citizen", "b2b_firm"] as const).map((target) => {
+                      const active = mode === target;
+                      return (
+                        <button
+                          key={target}
+                          type="button"
+                          onClick={() => {
+                            handleSwitchMode(target);
+                            setMobileMenuOpen(false);
+                          }}
+                          className={`relative z-10 flex-1 rounded-full py-2 text-xs font-semibold tracking-wide transition-colors ${
+                            active
+                              ? "text-[#19050C]"
+                              : "text-[#D8C7CB] hover:text-[#F8F4F0]"
+                          }`}
+                        >
+                          {active ? (
+                            <motion.span
+                              layoutId="workspace-drawer-mode-pill"
+                              transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                              className="absolute inset-0 -z-10 rounded-full bg-[#E5BE73]"
+                            />
+                          ) : null}
+                          {target === "b2c_citizen" ? "Citizen Mode" : "Firm Mode"}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <nav className="mt-6 flex flex-col gap-1" aria-label="Workspace views">
+                  {navItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={item.onClick}
+                        className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition ${
                           item.active
-                            ? "bg-[#B48A3E]/25 text-[#F6E3B4]"
-                            : "bg-[#F2F0EB] text-[#475569]"
+                            ? "border border-[#E5BE73]/35 bg-[#E5BE73]/14 font-semibold text-[#FCE5B2]"
+                            : "font-medium text-[#D8C7CB] hover:bg-[#F8F4F0]/[0.06] hover:text-[#F8F4F0]"
                         }`}
                       >
-                        {item.badge}
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </nav>
-          </aside>
-        </div>
-      ) : null}
+                        <span className="flex items-center gap-3">
+                          <Icon
+                            className={`h-4 w-4 ${item.active ? "text-[#E5BE73]" : ""}`}
+                            aria-hidden="true"
+                          />
+                          {item.label}
+                        </span>
+                        {item.badge ? (
+                          <span
+                            className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                              item.active
+                                ? "bg-[#E5BE73] text-[#19050C]"
+                                : "bg-[#1C060D]/80 text-[#D8C7CB]"
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </nav>
 
-      {/* Main Layout */}
-      <div className="flex flex-1">
-          {/* Desktop Sidebar — Clean Provakil White */}
-        <aside
-          className={`hidden shrink-0 flex-col border-r border-[#E2E8F0] bg-[#FFFFFF] transition-all duration-200 lg:flex ${
-            sidebarOpen ? "w-64" : "w-[74px]"
-          }`}
-        >
-          <nav className="flex flex-1 flex-col gap-1 p-3" aria-label="Primary">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  title={!sidebarOpen ? item.label : undefined}
-                  onClick={item.onClick}
-                  className={`flex items-center rounded-lg px-3 py-2.5 text-sm transition ${
-                    sidebarOpen ? "justify-between" : "justify-center"
-                  } ${
-                    item.active
-                      ? "bg-[#EFF4FF] font-semibold text-[#2563EB]"
-                      : "font-medium text-[#475569] hover:bg-[#F8FAFC] hover:text-[#111827]"
-                  }`}
+                {/* Progress & Docket Ref */}
+                <div className="mt-6 space-y-3 border-t border-[#F8F4F0]/10 pt-5">
+                  <div className="rounded-xl border border-[#F8F4F0]/12 bg-[#1C060D]/80 p-3.5">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#F8F4F0]">
+                      <span>Checklist Progress</span>
+                      <span className="font-mono text-[#E5BE73]">{progressPct}%</span>
+                    </div>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#F8F4F0]/12">
+                      <div
+                        className="h-full rounded-full bg-[#E5BE73] transition-all duration-300"
+                        style={{ width: `${progressPct}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 text-[11px] text-[#C8B2B9]">
+                      {completedCount} of {checklist.length} action items completed.
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-xl border border-[#E5BE73]/25 bg-[#240812]/80 px-3.5 py-2.5">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#C8B2B9]">
+                      Docket Ref
+                    </span>
+                    <span className="font-mono text-[11px] font-semibold text-[#FCE5B2]">
+                      {refId}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-[#F8F4F0]/10 pt-4 text-xs text-[#C8B2B9]">
+                <Link
+                  href="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="font-medium text-[#E5BE73] transition hover:text-[#FCE5B2]"
                 >
-                  <span className="flex items-center gap-3">
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        item.active ? "text-[#2563EB]" : ""
-                      }`}
-                      aria-hidden="true"
-                    />
-                    {sidebarOpen ? <span>{item.label}</span> : null}
-                  </span>
-                  {sidebarOpen && item.badge ? (
-                    <span
-                      className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
-                        item.active
-                          ? "bg-[#2563EB] text-white"
-                          : item.id === "firm-toggle" && isFirm
-                            ? "bg-[#EFF4FF] text-[#1D4ED8]"
-                            : "bg-[#F8FAFC] text-[#475569]"
+                  ← Back to Landing
+                </Link>
+                <span className="font-mono text-[10px] uppercase tracking-wider">
+                  0-Token Local
+                </span>
+              </div>
+            </motion.aside>
+          </div>
+        ) : null}
+      </AnimatePresence>
+
+      {/* Main Spacious Canvas (Zero Fixed Header, Zero Side Rail Clutter) */}
+      <div className="relative z-10 flex flex-1">
+        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-8 sm:pt-8">
+          {/* Calm inline top bar that scrolls naturally away */}
+          <div className="no-print mb-8 flex flex-wrap items-center justify-between gap-4 pr-14 sm:pr-28">
+            <div className="flex min-w-0 items-center gap-3">
+              <Link href="/" className="min-w-0 focus:outline-none">
+                <ClearChamberLogo
+                  size="md"
+                  subtitle={ui.subtitle}
+                  sparkle={logoSparkle}
+                />
+              </Link>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Shared layoutId Citizen ↔ Firm mode toggle */}
+              <div
+                role="group"
+                aria-label="Workspace mode"
+                className="relative inline-flex rounded-full border border-[#F8F4F0]/15 bg-[#120308]/75 p-1"
+              >
+                {(["b2c_citizen", "b2b_firm"] as const).map((target) => {
+                  const active = mode === target;
+                  return (
+                    <button
+                      key={target}
+                      type="button"
+                      onClick={() => handleSwitchMode(target)}
+                      className={`relative z-10 inline-flex min-h-[30px] items-center justify-center whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-semibold leading-none transition-colors ${
+                        active
+                          ? "text-[#19050C]"
+                          : "text-[#D8C7CB] hover:text-[#F8F4F0]"
                       }`}
                     >
-                      {item.badge}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </nav>
-
-          {sidebarOpen ? (
-            <div className="m-3 space-y-3">
-              <div className="rounded-xl border border-[#E2DFD7] bg-[#F8F6F0] p-3.5">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-[#0F172A]">
-                  <span>Checklist Progress</span>
-                  <span className="font-mono text-[#64748B]">{progressPct}%</span>
-                </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E2DFD7]">
-                  <div
-                    className="h-full rounded-full bg-[#0F172A] transition-all duration-300"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-                <p className="mt-2 text-[11px] text-[#64748B]">
-                  {completedCount} of {checklist.length} action items completed.
-                </p>
+                      {active ? (
+                        <motion.span
+                          layoutId="workspace-top-mode-pill"
+                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                          className="absolute inset-0 -z-10 rounded-full bg-[#E5BE73]"
+                        />
+                      ) : null}
+                      {target === "b2c_citizen" ? "Citizen" : "Firm"}
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="rounded-xl border border-[#E2DFD7] bg-[#FFFEF9] px-3 py-2.5 text-center">
-                <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#64748B]">
-                  Active Docket Ref
-                </p>
-                <p className="mt-0.5 font-mono text-[11px] font-semibold text-[#0F172A]">
-                  {refId}
-                </p>
-              </div>
+              <LanguagePicker
+                activeLanguage={activeLang}
+                onSelect={handleSelectLanguage}
+              />
+
+              <button
+                type="button"
+                onClick={() => handleLoadSample()}
+                className="inline-flex min-h-[36px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#E5BE73] px-4 py-1.5 text-xs font-semibold leading-none text-[#19050C] transition hover:bg-[#FCE5B2]"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                {ui.loadSample}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleReset}
+                aria-label={ui.clear}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#F8F4F0]/15 bg-[#240812]/80 text-xs font-medium leading-none text-[#D8C7CB] transition hover:border-[#E5BE73]/60 hover:text-[#E5BE73] sm:w-auto sm:px-3.5"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">{ui.clear}</span>
+              </button>
             </div>
-          ) : null}
-        </aside>
+          </div>
 
-        {/* Main Archival Canvas */}
-        <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 sm:px-6">
           {/* View Title Header + Live Stamps */}
           <div className="no-print mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#1E3A5F]">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E5BE73]">
                   {isFirm
                     ? "Firm Registry · B2B Triage"
                     : "Citizen Desk · Notice Prep"}
                 </span>
-                <span className="text-[#C9C4B8]">•</span>
-                <span className="font-mono text-[10px] font-medium text-[#64748B]">
+                <span className="text-[#E5BE73]/45">•</span>
+                <span className="font-mono text-[10px] font-medium text-[#C8B2B9]">
                   {refId}
                 </span>
               </div>
-              <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
+              <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-[#F8F4F0] sm:text-4xl">
                 {activeView === "reader"
                   ? "Interactive Notice Reader"
                   : activeView === "samples"
@@ -1167,12 +1174,12 @@ export function ClearChamberApp({
 
           {/* Mobile Mode Switcher */}
           <div className="no-print mb-4 flex items-center justify-between md:hidden">
-            <div className="flex items-center rounded-lg border border-[#D8D3C8] bg-[#FFFEF9] p-0.5">
+            <div className="flex items-center rounded-lg border border-[#E5BE73]/25 bg-[#280A14] p-0.5">
               <button
                 type="button"
                 onClick={() => handleSwitchMode("b2c_citizen")}
                 className={`rounded-md px-3 py-1 text-[11px] font-semibold ${
-                  !isFirm ? "bg-[#0F172A] text-[#FFFEF9]" : "text-[#475569]"
+                  !isFirm ? "bg-[#1B060D] text-[#FFFEF9]" : "text-[#D8C7CB]"
                 }`}
               >
                 Citizen
@@ -1181,7 +1188,7 @@ export function ClearChamberApp({
                 type="button"
                 onClick={() => handleSwitchMode("b2b_firm")}
                 className={`rounded-md px-3 py-1 text-[11px] font-semibold ${
-                  isFirm ? "bg-[#0F172A] text-[#FFFEF9]" : "text-[#475569]"
+                  isFirm ? "bg-[#1B060D] text-[#FFFEF9]" : "text-[#D8C7CB]"
                 }`}
               >
                 Firm
@@ -1196,16 +1203,16 @@ export function ClearChamberApp({
           {showOnboarding ? (
             <section
               aria-label="Choose your workspace"
-              className="no-print cc-sheet-reset mb-6 rounded-xl border border-[#E2E8F0] bg-white p-5 sm:p-6"
+              className="no-print cc-sheet-reset mb-6 rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-5 sm:p-6"
             >
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3.5">
                   <ClearChamberCrest className="h-16 w-16" />
                   <div className="min-w-0">
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#64748B]">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C8B2B9]">
                       Welcome to ClearChamber
                     </p>
-                    <h2 className="mt-0.5 font-serif text-2xl font-bold text-[#0F172A]">
+                    <h2 className="mt-0.5 font-serif text-2xl font-bold text-[#F8F4F0]">
                       Select your workspace to begin
                     </h2>
                   </div>
@@ -1213,7 +1220,7 @@ export function ClearChamberApp({
                 <button
                   type="button"
                   onClick={() => handleChooseOnboardingMode(mode)}
-                  className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B] underline underline-offset-4 hover:text-[#0F172A]"
+                  className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#C8B2B9] underline underline-offset-4 hover:text-[#F8F4F0]"
                 >
                   Dismiss
                 </button>
@@ -1226,10 +1233,10 @@ export function ClearChamberApp({
                     <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0F5156]">
                       Citizen Desk · Self-Help
                     </p>
-                    <h3 className="mt-1.5 font-serif text-xl font-bold text-[#0F172A]">
+                    <h3 className="mt-1.5 font-serif text-xl font-bold text-[#F8F4F0]">
                       I received a legal notice
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#D8C7CB]">
                       Get a plain-English summary, key dates, and find counsel
                       for your court.
                     </p>
@@ -1244,15 +1251,15 @@ export function ClearChamberApp({
                 </div>
 
                 {/* Card 2: Firm / Advocate */}
-                <div className="flex flex-col justify-between rounded-sm border-2 border-[#0F172A]/25 bg-[#FFFEF9] p-5 transition hover:border-[#0F172A]">
+                <div className="flex flex-col justify-between rounded-sm border-2 border-[#E5BE73]/45/25 bg-[#280A14] p-5 transition hover:border-[#E5BE73]/45">
                   <div>
                     <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7C5B1D]">
                       Firm Registry · B2B Triage
                     </p>
-                    <h3 className="mt-1.5 font-serif text-xl font-bold text-[#0F172A]">
+                    <h3 className="mt-1.5 font-serif text-xl font-bold text-[#F8F4F0]">
                       I&apos;m an advocate or chamber
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#D8C7CB]">
                       Triage notices with BNS/BNSS/BSA crosswalks, India Code
                       links, and review-gated exports.
                     </p>
@@ -1260,7 +1267,7 @@ export function ClearChamberApp({
                   <button
                     type="button"
                     onClick={() => handleChooseOnboardingMode("b2b_firm")}
-                    className="mt-5 inline-flex items-center justify-center rounded-sm bg-[#0F172A] px-4 py-2.5 text-sm font-semibold text-[#FFFEF9] ring-1 ring-[#B48A3E]/60 transition hover:bg-[#1E293B]"
+                    className="mt-5 inline-flex items-center justify-center rounded-sm bg-[#1B060D] px-4 py-2.5 text-sm font-semibold text-[#FFFEF9] ring-1 ring-[#B48A3E]/60 transition hover:bg-[#2C0B16]"
                   >
                     Open Firm Registry
                   </button>
@@ -1274,7 +1281,7 @@ export function ClearChamberApp({
             <div
               role="status"
               aria-live="polite"
-              className="no-print cc-sheet-reset mb-4 flex items-center justify-between gap-3 rounded-lg border border-[#0F172A]/20 bg-[#0F172A] px-4 py-2.5 text-xs font-medium text-[#FFFEF9] shadow-md"
+              className="no-print cc-sheet-reset mb-4 flex items-center justify-between gap-3 rounded-lg border border-[#E5BE73]/45/20 bg-[#1B060D] px-4 py-2.5 text-xs font-medium text-[#FFFEF9] shadow-md"
             >
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#DFC17E]" />
@@ -1291,15 +1298,15 @@ export function ClearChamberApp({
             <div key={workspaceResetKey} className="cc-sheet-reset space-y-5">
               {/* 4-Card Interactive KPI Strip */}
               <div className="no-print grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <div className="rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-4">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#C8B2B9]">
                     Engine Status
                   </p>
                   <div className="mt-2 flex items-center justify-between gap-2">
-                    <span className="text-base font-semibold text-[#111827]">
+                    <span className="text-base font-semibold text-[#F8F4F0]">
                       0-Token Local
                     </span>
-                    <span className="rounded-full bg-[#ECFDF3] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#027A48]">
+                    <span className="rounded-full bg-[#10B981]/14 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#6EE7B7]">
                       Active
                     </span>
                   </div>
@@ -1312,13 +1319,13 @@ export function ClearChamberApp({
                     setExtCodeQuery("");
                     setFirmRegistryTab("codes");
                   }}
-                  className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 text-left transition hover:border-[#2563EB]"
+                  className="rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-4 text-left transition hover:border-[#E5BE73]/60"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#C8B2B9]">
                       Indexed Records
                     </p>
-                    <span className="font-mono text-xs font-bold text-[#2563EB]">
+                    <span className="font-mono text-xs font-bold text-[#E5BE73]">
                       23 Codes
                     </span>
                   </div>
@@ -1337,32 +1344,32 @@ export function ClearChamberApp({
                 <button
                   type="button"
                   onClick={() => setFirmRegistryTab("council")}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 text-left transition hover:border-[#2563EB]"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-4 text-left transition hover:border-[#E5BE73]/60"
                 >
                   <div className="min-w-0">
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#C8B2B9]">
                       BCI &amp; BCTNP
                     </p>
-                    <p className="mt-1 truncate text-sm font-semibold text-[#111827]">
+                    <p className="mt-1 truncate text-sm font-semibold text-[#F8F4F0]">
                       Verified Registry
                     </p>
                   </div>
                   <BarCouncilRadialMeter size={42} />
                 </button>
 
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                <div className="rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-4">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#C8B2B9]">
                     Next Action
                   </p>
                   <div className="mt-2 flex items-center justify-between gap-2">
-                    <span className="truncate font-mono text-sm font-semibold text-[#111827]">
+                    <span className="truncate font-mono text-sm font-semibold text-[#F8F4F0]">
                       {result?.next_vaidha?.date_text ?? "Awaiting notice"}
                     </span>
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
                         result?.next_vaidha
-                          ? "bg-[#FFFAEB] text-[#B54708]"
-                          : "bg-[#F8FAFC] text-[#475569]"
+                          ? "bg-[#E5BE73]/14 text-[#FCE5B2]"
+                          : "bg-[#1C060D]/80 text-[#D8C7CB]"
                       }`}
                     >
                       {result?.next_vaidha ? "Deadline" : "Ready"}
@@ -1371,8 +1378,8 @@ export function ClearChamberApp({
                 </div>
               </div>
 
-              {/* Single-Line Workspace Tabs */}
-              <div className="no-scrollbar no-print flex gap-1.5 overflow-x-auto border-b border-[#E2E8F0] pb-2">
+              {/* Single-Line Workspace Tabs with shared layoutId morph */}
+              <div className="no-scrollbar no-print relative flex gap-1.5 overflow-x-auto border-b border-[#F8F4F0]/12 pb-2">
                 {(
                   [
                     { id: "triage", label: "Triage Workspace" },
@@ -1386,12 +1393,19 @@ export function ClearChamberApp({
                       key={tab.id}
                       type="button"
                       onClick={() => setFirmRegistryTab(tab.id)}
-                      className={`inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold leading-none transition ${
+                      className={`relative z-10 inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold leading-none transition-colors ${
                         active
-                          ? "bg-[#2563EB] text-white"
-                          : "bg-[#FFFFFF] text-[#475569] border border-[#E2E8F0] hover:border-[#2563EB] hover:text-[#2563EB]"
+                          ? "text-[#19050C]"
+                          : "border border-[#F8F4F0]/12 bg-[#240812]/80 text-[#D8C7CB] hover:border-[#E5BE73]/60 hover:text-[#E5BE73]"
                       }`}
                     >
+                      {active ? (
+                        <motion.span
+                          layoutId="firm-registry-tab-pill"
+                          transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                          className="absolute inset-0 -z-10 rounded-full bg-[#E5BE73]"
+                        />
+                      ) : null}
                       {tab.label}
                     </button>
                   );
@@ -1400,8 +1414,8 @@ export function ClearChamberApp({
 
               {firmRegistryTab === "codes" ? (
                 <div className="space-y-4">
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 sm:p-5">
-                    <p className="mb-2.5 text-xs font-semibold text-[#111827]">
+                  <div className="rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-4 sm:p-5">
+                    <p className="mb-2.5 text-xs font-semibold text-[#F8F4F0]">
                       Codes Breakdown (Click a segment to filter)
                     </p>
                     <CodesBreakdownBar
@@ -1432,20 +1446,20 @@ export function ClearChamberApp({
 
                   <form
                     onSubmit={handleAnalyzeSubmit}
-                    className="no-print flex min-w-0 flex-col rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-5 sm:p-6"
+                    className="no-print flex min-w-0 flex-col rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-5 sm:p-6"
                   >
-                    <div className="flex items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+                    <div className="flex items-baseline justify-between gap-2 border-b border-[#F8F4F0]/12 pb-3">
                       <label
                         htmlFor="cc-notice-input"
-                        className="text-base font-semibold text-[#111827]"
+                        className="text-base font-semibold text-[#F8F4F0]"
                       >
                         Source Notice Text
                       </label>
-                      <span className="font-mono text-[11px] text-[#64748B]">
+                      <span className="font-mono text-[11px] text-[#C8B2B9]">
                         {input.length} chars
                       </span>
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
+                    <p className="mt-2 text-xs leading-relaxed text-[#C8B2B9]">
                       {isFirm
                         ? "Paste a summons, FIR, writ, or legal notice for zero-token local triage and statute mapping."
                         : "Paste a summons, show cause notice, legal notice, or eCourts SMS alert."}
@@ -1460,7 +1474,7 @@ export function ClearChamberApp({
                       }}
                       rows={7}
                       placeholder="Paste a summons, show cause notice, legal notice, or eCourts SMS alert here..."
-                      className="mt-3.5 min-h-[190px] w-full flex-1 resize-y rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm leading-relaxed text-[#111827] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                      className="mt-3.5 min-h-[190px] w-full flex-1 resize-y rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 p-4 text-sm leading-relaxed text-[#F8F4F0] placeholder:text-[#B69BA4]/60 focus:border-[#E5BE73] focus:bg-[#240812]/80 focus:outline-none focus:ring-2 focus:ring-[#E5BE73]/40/15"
                     />
 
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
@@ -1469,12 +1483,12 @@ export function ClearChamberApp({
                           <button
                             type="button"
                             onClick={handleReset}
-                            className="inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium leading-none text-[#475569] transition hover:border-[#2563EB] hover:text-[#2563EB]"
+                            className="inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-lg border border-[#F8F4F0]/12 bg-[#240812]/80 px-3.5 py-2 text-xs font-medium leading-none text-[#D8C7CB] transition hover:border-[#E5BE73]/60 hover:text-[#E5BE73]"
                           >
                             {ui.clear}
                           </button>
                         ) : (
-                          <span className="font-mono text-[10.5px] text-[#64748B]">
+                          <span className="font-mono text-[10.5px] text-[#C8B2B9]">
                             Use Load Sample in top bar to test
                           </span>
                         )}
@@ -1483,7 +1497,7 @@ export function ClearChamberApp({
                       <button
                         type="submit"
                         disabled={!input.trim() || simLoading}
-                        className="inline-flex min-h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#2563EB] px-5 py-2.5 text-sm font-semibold leading-none text-white transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex min-h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#E5BE73] px-5 py-2.5 text-sm font-semibold leading-none text-[#19050C] transition hover:bg-[#FCE5B2] disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {simLoading ? (
                           <Loader2
@@ -1522,7 +1536,7 @@ export function ClearChamberApp({
                     {analysisError ? (
                       <p
                         role="alert"
-                        className="mt-2.5 rounded-lg border border-[#92400E]/35 bg-[#92400E]/5 px-3 py-2 text-[11px] text-[#92400E]"
+                        className="mt-2.5 rounded-lg border border-[#92400E]/35 bg-[#92400E]/5 px-3 py-2 text-[11px] text-[#FCE5B2]"
                       >
                         {analysisError}
                       </p>
@@ -1532,10 +1546,10 @@ export function ClearChamberApp({
                   {/* Notice Triage Brief Output Sheet (flows directly beneath Input in both modes) */}
                   <div
                     ref={outputPanelRef}
-                    className={`print-brief-sheet scroll-mt-4 flex min-w-0 flex-col rounded-xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.06)] ${
+                    className={`print-brief-sheet scroll-mt-4 flex min-w-0 flex-col rounded-xl border border-[#F8F4F0]/12/80 shadow-[0_1px_3px_rgba(15,23,42,0.06)] ${
                       isFirm
-                        ? "legal-margin-sheet bg-[#FFFEF9] py-6 pl-7 pr-5 sm:pl-12 sm:pr-6"
-                        : "bg-white p-6"
+                        ? "legal-margin-sheet bg-[#280A14] py-6 pl-7 pr-5 sm:pl-12 sm:pr-6"
+                        : "bg-[#240812]/80 p-6"
                     }`}
                   >
                   {/* Print-Only Formal Crest Header */}
@@ -1552,21 +1566,21 @@ export function ClearChamberApp({
 
                   {/* Docket Header Strip */}
                   <div className="legal-header-rule mb-5 py-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#475569]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#D8C7CB]">
                       <span>
-                        <strong className="text-[#0F172A]">DOC:</strong>{" "}
+                        <strong className="text-[#F8F4F0]">DOC:</strong>{" "}
                         {isFirm ? "FIRM TRIAGE BRIEF" : "NOTICE PREP SHEET"}
                       </span>
                       <span>
-                        <strong className="text-[#0F172A]">MODE:</strong>{" "}
+                        <strong className="text-[#F8F4F0]">MODE:</strong>{" "}
                         {isFirm ? "FIRM (B2B)" : "CITIZEN"}
                       </span>
                       <span>
-                        <strong className="text-[#0F172A]">LANG:</strong>{" "}
+                        <strong className="text-[#F8F4F0]">LANG:</strong>{" "}
                         {activeLang.code.toUpperCase()} · {activeLang.nativeName}
                       </span>
                       <span>
-                        <strong className="text-[#0F172A]">REF:</strong> {refId}
+                        <strong className="text-[#F8F4F0]">REF:</strong> {refId}
                       </span>
                     </div>
                   </div>
@@ -1574,10 +1588,10 @@ export function ClearChamberApp({
                   {!result ? (
                     <div className="flex flex-1 flex-col items-center justify-center py-14 text-center">
                       <ClearChamberCrest className="h-14 w-14 opacity-90" />
-                      <h2 className="mt-4 font-serif text-2xl font-bold text-[#0F172A]">
+                      <h2 className="mt-4 font-serif text-2xl font-bold text-[#F8F4F0]">
                         Ready for Notice Filing
                       </h2>
-                      <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[#64748B]">
+                      <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[#C8B2B9]">
                         Paste any court message, summons, or legal notice on the
                         left (or select a docket sample below) to generate a
                         stamped plain-English brief.
@@ -1588,7 +1602,7 @@ export function ClearChamberApp({
                             key={s.id}
                             type="button"
                             onClick={() => handleLoadSample(s)}
-                            className="rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#0F172A] hover:bg-[#FFFEF9]"
+                            className="rounded-lg border border-[#E5BE73]/30 bg-[#1C060D]/80 px-3 py-1.5 text-xs font-semibold text-[#F8F4F0] transition hover:border-[#E5BE73]/45 hover:bg-[#280A14]"
                           >
                             Try {s.category}
                           </button>
@@ -1600,10 +1614,10 @@ export function ClearChamberApp({
                       {/* Verified Zero-Token Stamp Banner */}
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <h2 className="font-serif text-xl font-bold text-[#0F172A]">
+                          <h2 className="font-serif text-xl font-bold text-[#F8F4F0]">
                             I. Plain-English Summary
                           </h2>
-                          <p className="font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-[#C8B2B9]">
                             {result.matches.length} legal term
                             {result.matches.length === 1 ? "" : "s"} identified ·{" "}
                             {result.pack_id}
@@ -1618,7 +1632,7 @@ export function ClearChamberApp({
                         />
                       </div>
 
-                      <p className="rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] p-4 text-sm leading-relaxed text-[#0F172A]">
+                      <p className="rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 p-4 text-sm leading-relaxed text-[#F8F4F0]">
                         {result.plain_summary}
                       </p>
 
@@ -1629,7 +1643,7 @@ export function ClearChamberApp({
                             type="button"
                             disabled={translating}
                             onClick={() => void handleTranslateBrief()}
-                            className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-[#1E3A5F]/45 bg-[#FFFEF9] px-3.5 py-2 text-center text-xs font-semibold leading-snug text-[#1E3A5F] transition hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white disabled:opacity-60"
+                            className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-[#E5BE73]/50/45 bg-[#280A14] px-3.5 py-2 text-center text-xs font-semibold leading-snug text-[#E5BE73] transition hover:border-[#E5BE73]/50 hover:bg-[#E5BE73] hover:text-white disabled:opacity-60"
                           >
                             {translating ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1640,20 +1654,20 @@ export function ClearChamberApp({
                               ? `Translating to ${activeLang.englishName}...`
                               : `Translate Brief → ${activeLang.englishName}`}
                           </button>
-                          <span className="font-mono text-[10px] text-[#64748B]">
+                          <span className="font-mono text-[10px] text-[#C8B2B9]">
                             Preserves Sec / Art / Dates verbatim
                           </span>
                         </div>
 
                         {translation ? (
-                          <div className="rounded-xl border border-[#C9C4B8] bg-[#F8F6F0] p-4">
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DFD7] pb-2">
+                          <div className="rounded-xl border border-[#E5BE73]/30 bg-[#1C060D]/80 p-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F8F4F0]/12 pb-2">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0F172A]">
+                                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F8F4F0]">
                                   {translation.targetCode.toUpperCase()} ·{" "}
                                   {translation.targetLanguage}
                                 </span>
-                                <span className="rounded-full border border-[#92400E]/40 bg-[#92400E]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#92400E]">
+                                <span className="rounded-full border border-[#92400E]/40 bg-[#92400E]/10 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#FCE5B2]">
                                   Re-verify with Advocate
                                 </span>
                               </div>
@@ -1662,7 +1676,7 @@ export function ClearChamberApp({
                                   <button
                                     type="button"
                                     onClick={() => void handleCopyTranslation()}
-                                    className="inline-flex items-center gap-1 rounded border border-[#C9C4B8] bg-[#FFFEF9] px-2 py-1 font-mono text-[10px] font-semibold text-[#0F172A] hover:border-[#0F172A]"
+                                    className="inline-flex items-center gap-1 rounded border border-[#E5BE73]/30 bg-[#280A14] px-2 py-1 font-mono text-[10px] font-semibold text-[#F8F4F0] hover:border-[#E5BE73]/45"
                                   >
                                     {copiedTranslation ? (
                                       <Check className="h-3 w-3 text-[#166534]" />
@@ -1676,7 +1690,7 @@ export function ClearChamberApp({
                                   href={translation.googleTranslateUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded border border-[#1E3A5F]/40 bg-[#FFFEF9] px-2 py-1 font-mono text-[10px] font-semibold text-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
+                                  className="inline-flex items-center gap-1 rounded border border-[#E5BE73]/50/40 bg-[#280A14] px-2 py-1 font-mono text-[10px] font-semibold text-[#E5BE73] hover:bg-[#E5BE73] hover:text-white"
                                 >
                                   Google Translate
                                   <ExternalLink className="h-3 w-3" />
@@ -1688,18 +1702,18 @@ export function ClearChamberApp({
                             translation.translatedText ? (
                               <p
                                 dir={translation.dir}
-                                className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#0F172A]"
+                                className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#F8F4F0]"
                               >
                                 {translation.translatedText}
                               </p>
                             ) : (
-                              <div className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#475569]">
+                              <div className="mt-3 space-y-2.5 text-xs leading-relaxed text-[#D8C7CB]">
                                 <p>{translation.message}</p>
                                 <a
                                   href={translation.googleTranslateUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-[#FFFEF9] transition hover:bg-[#1E293B]"
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B060D] px-3.5 py-2 text-xs font-semibold text-[#FFFEF9] transition hover:bg-[#2C0B16]"
                                 >
                                   Translate via Google Translate
                                   <ExternalLink className="h-3.5 w-3.5" />
@@ -1712,10 +1726,10 @@ export function ClearChamberApp({
 
                       {/* Flagged Jargon Pills */}
                       <section>
-                        <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+                        <h3 className="font-serif text-lg font-bold text-[#F8F4F0]">
                           II. Flagged Court Terminology
                         </h3>
-                        <p className="mt-0.5 text-[11px] text-[#64748B]">
+                        <p className="mt-0.5 text-[11px] text-[#C8B2B9]">
                           Select any term below to view its plain-English
                           explanation and citation.
                         </p>
@@ -1733,10 +1747,10 @@ export function ClearChamberApp({
                                     onClick={() => setSelectedJargonTerm(m.term)}
                                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                                       isSelected
-                                        ? "border-[#0F172A] bg-[#0F172A] text-[#FFFEF9] shadow-sm"
+                                        ? "border-[#E5BE73]/45 bg-[#1B060D] text-[#FFFEF9] shadow-sm"
                                         : m.severity === "urgent"
-                                          ? "border-[#991B1B]/45 bg-[#991B1B]/5 text-[#991B1B] hover:bg-[#991B1B]/10"
-                                          : "border-[#C9C4B8] bg-[#FFFEF9] text-[#0F172A] hover:border-[#0F172A]"
+                                          ? "border-[#991B1B]/45 bg-[#991B1B]/5 text-[#FDA4AF] hover:bg-[#991B1B]/10"
+                                          : "border-[#E5BE73]/30 bg-[#280A14] text-[#F8F4F0] hover:border-[#E5BE73]/45"
                                     }`}
                                   >
                                     {m.severity === "urgent" ? (
@@ -1751,21 +1765,21 @@ export function ClearChamberApp({
                             </div>
 
                             {activeJargonDetail ? (
-                              <div className="mt-3 rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] p-4">
+                              <div className="mt-3 rounded-lg border border-[#E5BE73]/30 bg-[#1C060D]/80 p-4">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="font-serif text-lg font-bold capitalize text-[#0F172A]">
+                                  <span className="font-serif text-lg font-bold capitalize text-[#F8F4F0]">
                                     {activeJargonDetail.term}
                                   </span>
-                                  <span className="rounded border border-[#D8D3C8] bg-[#FFFEF9] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#475569]">
+                                  <span className="rounded border border-[#E5BE73]/25 bg-[#280A14] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#D8C7CB]">
                                     {activeJargonDetail.category}
                                   </span>
                                 </div>
-                                <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                                <p className="mt-1.5 text-sm leading-relaxed text-[#D8C7CB]">
                                   {activeJargonDetail.plain_english}
                                 </p>
                                 {isFirm ? (
-                                  <div className="mt-3 rounded border border-[#E2DFD7] bg-[#FFFEF9] px-3 py-2 font-mono text-[11px] text-[#0F172A]">
-                                    <span className="text-[#64748B]">
+                                  <div className="mt-3 rounded border border-[#F8F4F0]/12 bg-[#280A14] px-3 py-2 font-mono text-[11px] text-[#F8F4F0]">
+                                    <span className="text-[#C8B2B9]">
                                       Standard Term:
                                     </span>{" "}
                                     {activeJargonDetail.standard_legal_term}
@@ -1775,7 +1789,7 @@ export function ClearChamberApp({
                             ) : null}
                           </>
                         ) : (
-                          <p className="mt-2 text-xs text-[#64748B]">
+                          <p className="mt-2 text-xs text-[#C8B2B9]">
                             No specific Indian court jargon terms were flagged in
                             this text.
                           </p>
@@ -1786,10 +1800,10 @@ export function ClearChamberApp({
                       <section className="legal-rule-top pt-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
-                            <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+                            <h3 className="font-serif text-lg font-bold text-[#F8F4F0]">
                               III. Detected Statutes &amp; Authority Links
                             </h3>
-                            <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                            <span className="font-mono text-[10px] uppercase tracking-wider text-[#C8B2B9]">
                               {detectedLaws.length} citation
                               {detectedLaws.length === 1 ? "" : "s"} matched
                             </span>
@@ -1816,11 +1830,11 @@ export function ClearChamberApp({
                               {detectedLaws.map((law) => (
                                 <div
                                   key={law.id}
-                                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D8D3C8] bg-[#F8F6F0] px-3.5 py-2.5"
+                                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E5BE73]/25 bg-[#1C060D]/80 px-3.5 py-2.5"
                                 >
                                   <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                      <span className="rounded bg-[#0F172A] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#FFFEF9]">
+                                      <span className="rounded bg-[#1B060D] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#FFFEF9]">
                                         {law.sectionLabel}
                                       </span>
                                       {law.equivalentLabel ? (
@@ -1828,12 +1842,12 @@ export function ClearChamberApp({
                                           {law.equivalentLabel}
                                         </span>
                                       ) : null}
-                                      <span className="font-mono text-[9.5px] uppercase tracking-wider text-[#64748B]">
+                                      <span className="font-mono text-[9.5px] uppercase tracking-wider text-[#C8B2B9]">
                                         {law.family}
                                       </span>
                                     </div>
                                     {law.subject ? (
-                                      <p className="mt-1 text-xs text-[#475569]">
+                                      <p className="mt-1 text-xs text-[#D8C7CB]">
                                         {law.subject}
                                       </p>
                                     ) : null}
@@ -1844,7 +1858,7 @@ export function ClearChamberApp({
                                       href={law.indiaCodeUrl}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 rounded border border-[#C9C4B8] bg-[#FFFEF9] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#0F172A] transition hover:border-[#0F172A]"
+                                      className="inline-flex items-center gap-1 rounded border border-[#E5BE73]/30 bg-[#280A14] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#F8F4F0] transition hover:border-[#E5BE73]/45"
                                     >
                                       India Code
                                       <ExternalLink className="h-3 w-3" />
@@ -1853,7 +1867,7 @@ export function ClearChamberApp({
                                       href={law.kanoonUrl}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 rounded border border-[#1E3A5F]/40 bg-[#1E3A5F]/5 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#1E3A5F] transition hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
+                                      className="inline-flex items-center gap-1 rounded border border-[#E5BE73]/50/40 bg-[#E5BE73]/5 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#E5BE73] transition hover:border-[#E5BE73]/50 hover:bg-[#E5BE73] hover:text-white"
                                     >
                                       Case Law
                                       <ExternalLink className="h-3 w-3" />
@@ -1863,7 +1877,7 @@ export function ClearChamberApp({
                               ))}
                             </div>
                           ) : (
-                            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] px-3.5 py-2.5 text-xs text-[#64748B]">
+                            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 px-3.5 py-2.5 text-xs text-[#C8B2B9]">
                               <span>
                                 No explicit Indian statute citations (e.g., Sec
                                 420 IPC, Sec 482 CrPC, Art 226) detected yet.
@@ -1871,14 +1885,14 @@ export function ClearChamberApp({
                               <button
                                 type="button"
                                 onClick={() => setActiveView("laws")}
-                                className="no-print font-semibold text-[#1E3A5F] underline underline-offset-4 hover:text-[#0F172A]"
+                                className="no-print font-semibold text-[#E5BE73] underline underline-offset-4 hover:text-[#F8F4F0]"
                               >
                                 Open Law Reference
                               </button>
                             </div>
                           )
                         ) : (
-                          <p className="mt-2 text-xs text-[#64748B]">
+                          <p className="mt-2 text-xs text-[#C8B2B9]">
                             Kept collapsed for easier reading. Click{" "}
                             <strong className="text-[#0F5156]">
                               Show Law Sections
@@ -1887,7 +1901,7 @@ export function ClearChamberApp({
                           </p>
                         )}
 
-                        <p className="mt-2.5 text-[10.5px] leading-relaxed text-[#64748B]">
+                        <p className="mt-2.5 text-[10.5px] leading-relaxed text-[#C8B2B9]">
                           Reference links point to official external sources
                           (India Code / eCourts / Indian Kanoon). Always verify
                           verbatim statutory text and current precedent before
@@ -1897,13 +1911,13 @@ export function ClearChamberApp({
 
                       {/* Key Dates & Suggested Next Steps */}
                       <section className="legal-rule-top grid grid-cols-1 gap-4 pt-5 sm:grid-cols-2">
-                        <div className="rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] p-4">
-                          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">
+                        <div className="rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 p-4">
+                          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C8B2B9]">
                             Key Hearing Date
                           </p>
                           {result.next_vaidha ? (
                             <div className="mt-2">
-                              <p className="font-mono text-2xl font-bold tracking-tight text-[#0F172A]">
+                              <p className="font-mono text-2xl font-bold tracking-tight text-[#F8F4F0]">
                                 {result.next_vaidha.date_text}
                               </p>
                               <p className="mt-0.5 font-mono text-[11px] text-[#1E3A8A]">
@@ -1917,23 +1931,23 @@ export function ClearChamberApp({
                               </p>
                             </div>
                           ) : (
-                            <p className="mt-2 text-sm text-[#64748B]">
+                            <p className="mt-2 text-sm text-[#C8B2B9]">
                               No hearing date detected yet.
                             </p>
                           )}
                         </div>
 
-                        <div className="rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] p-4">
-                          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">
+                        <div className="rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 p-4">
+                          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C8B2B9]">
                             Suggested Next Steps
                           </p>
                           <ul className="mt-2 space-y-1.5">
                             {result.action_checklist.slice(0, 3).map((step) => (
                               <li
                                 key={step}
-                                className="flex items-start gap-2 text-xs leading-snug text-[#0F172A]"
+                                className="flex items-start gap-2 text-xs leading-snug text-[#F8F4F0]"
                               >
-                                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1E3A5F]" />
+                                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E5BE73]" />
                                 <span>{step}</span>
                               </li>
                             ))}
@@ -1953,11 +1967,11 @@ export function ClearChamberApp({
                     hasResult={Boolean(result)}
                   />
 
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 sm:p-5">
-                    <p className="text-xs font-semibold text-[#111827]">
+                  <div className="rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-4 sm:p-5">
+                    <p className="text-xs font-semibold text-[#F8F4F0]">
                       Quick-Jump Sections
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#64748B]">
+                    <p className="mt-0.5 text-[11px] text-[#C8B2B9]">
                       Instant lookup in All-Codes Search
                     </p>
                     <div className="mt-3 flex flex-wrap gap-1.5">
@@ -1970,7 +1984,7 @@ export function ClearChamberApp({
                             setExtCodeQuery(code);
                             setFirmRegistryTab("codes");
                           }}
-                          className="inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 font-mono text-xs font-semibold text-[#2563EB] transition hover:border-[#2563EB] hover:bg-[#EFF4FF]"
+                          className="inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 px-3 py-1 font-mono text-xs font-semibold text-[#E5BE73] transition hover:border-[#E5BE73]/60 hover:bg-[#E5BE73]/15"
                         >
                           {code}
                         </button>
@@ -1978,16 +1992,16 @@ export function ClearChamberApp({
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 sm:p-5">
+                  <div className="rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-4 sm:p-5">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-[#111827]">
+                      <p className="text-xs font-semibold text-[#F8F4F0]">
                         Action Checklist
                       </p>
-                      <span className="rounded-full bg-[#F8FAFC] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#475569]">
+                      <span className="rounded-full bg-[#1C060D]/80 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#D8C7CB]">
                         {completedCount}/{checklist.length}
                       </span>
                     </div>
-                    <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#475569]">
+                    <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#D8C7CB]">
                       {(
                         result?.action_checklist ?? [
                           "Paste your notice or tap Load Sample in the top bar.",
@@ -1998,7 +2012,7 @@ export function ClearChamberApp({
                         .slice(0, 4)
                         .map((item) => (
                           <li key={item} className="flex items-start gap-2">
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#027A48]" />
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6EE7B7]" />
                             <span>{item}</span>
                           </li>
                         ))}
@@ -2008,7 +2022,7 @@ export function ClearChamberApp({
                       <button
                         type="button"
                         onClick={handleOpenCounselForCourt}
-                        className="mt-4 inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-lg border border-[#2563EB]/30 bg-[#EFF4FF] px-3.5 py-2 text-xs font-semibold text-[#1D4ED8] transition hover:bg-[#2563EB] hover:text-white"
+                        className="mt-4 inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-lg border border-[#E5BE73]/55/30 bg-[#E5BE73]/12 px-3.5 py-2 text-xs font-semibold text-[#E5BE73] transition hover:bg-[#E5BE73] hover:text-[#19050C]"
                       >
                         <Building2 className="h-3.5 w-3.5" />
                         Find Counsel for This Court
@@ -2021,11 +2035,11 @@ export function ClearChamberApp({
 
               {/* Quick-Action Strip */}
               {result ? (
-                <div className="no-print flex flex-wrap items-center gap-2.5 rounded-xl border border-[#D8D3C8] bg-[#FFFEF9] p-4 shadow-sm">
+                <div className="no-print flex flex-wrap items-center gap-2.5 rounded-xl border border-[#E5BE73]/25 bg-[#280A14] p-4 shadow-sm">
                   <button
                     type="button"
                     onClick={handleCopySummary}
-                    className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-2 text-center text-xs font-semibold leading-snug text-[#0F172A] transition hover:border-[#0F172A]"
+                    className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[#E5BE73]/30 bg-[#280A14] px-3.5 py-2 text-center text-xs font-semibold leading-snug text-[#F8F4F0] transition hover:border-[#E5BE73]/45"
                   >
                     {copiedSummary ? (
                       <Check className="h-3.5 w-3.5 text-[#166534]" />
@@ -2040,7 +2054,7 @@ export function ClearChamberApp({
                   <button
                     type="button"
                     onClick={handleAddDatesToChecklist}
-                    className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-2 text-center text-xs font-semibold leading-snug text-[#0F172A] transition hover:border-[#0F172A]"
+                    className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[#E5BE73]/30 bg-[#280A14] px-3.5 py-2 text-center text-xs font-semibold leading-snug text-[#F8F4F0] transition hover:border-[#E5BE73]/45"
                   >
                     {datesAddedToast ? (
                       <Check className="h-3.5 w-3.5 text-[#166534]" />
@@ -2057,8 +2071,8 @@ export function ClearChamberApp({
                     onClick={() => setFlaggedForReview((prev) => !prev)}
                     className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border px-3.5 py-2 text-center text-xs font-semibold leading-snug transition ${
                       flaggedForReview
-                        ? "border-[#92400E]/50 bg-[#92400E]/10 text-[#92400E]"
-                        : "border-[#C9C4B8] bg-[#FFFEF9] text-[#0F172A] hover:border-[#0F172A]"
+                        ? "border-[#92400E]/50 bg-[#92400E]/10 text-[#FCE5B2]"
+                        : "border-[#E5BE73]/30 bg-[#280A14] text-[#F8F4F0] hover:border-[#E5BE73]/45"
                     }`}
                   >
                     <Flag className="h-3.5 w-3.5" />
@@ -2071,7 +2085,7 @@ export function ClearChamberApp({
                     <button
                       type="button"
                       onClick={handleOpenCounselForCourt}
-                      className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[#1E3A5F]/45 bg-[#FFFEF9] px-3.5 py-2 text-center text-xs font-semibold leading-snug text-[#1E3A5F] transition hover:border-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
+                      className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-[#E5BE73]/50/45 bg-[#280A14] px-3.5 py-2 text-center text-xs font-semibold leading-snug text-[#E5BE73] transition hover:border-[#E5BE73]/50 hover:bg-[#E5BE73] hover:text-white"
                     >
                       <Building2 className="h-3.5 w-3.5" />
                       Find Counsel for This Court
@@ -2081,7 +2095,7 @@ export function ClearChamberApp({
                   <button
                     type="button"
                     onClick={() => setActiveView("export")}
-                    className="inline-flex min-h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#0F172A] px-3.5 py-2 text-xs font-semibold leading-none text-[#FFFEF9] transition hover:bg-[#1E293B]"
+                    className="inline-flex min-h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#1B060D] px-3.5 py-2 text-xs font-semibold leading-none text-[#FFFEF9] transition hover:bg-[#2C0B16]"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     Export / Print Brief
@@ -2091,18 +2105,18 @@ export function ClearChamberApp({
 
               {/* Firm Mode Simulation Outline */}
               {isFirm && result ? (
-                <section className="rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-6 shadow-sm">
+                <section className="rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-6 shadow-sm">
                   <div className="legal-rule-bottom flex flex-wrap items-center justify-between gap-2 pb-3">
                     <div>
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1E3A5F]">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E5BE73]">
                         Firm Mode · Single-Round Courtroom Outline
                       </p>
-                      <h2 className="mt-0.5 font-serif text-2xl font-bold text-[#0F172A]">
+                      <h2 className="mt-0.5 font-serif text-2xl font-bold text-[#F8F4F0]">
                         Plaintiff vs. Defense vs. Bench Focus
                       </h2>
                     </div>
                     {simLoading ? (
-                      <span className="font-mono text-xs text-[#64748B]">
+                      <span className="font-mono text-xs text-[#C8B2B9]">
                         Generating outline...
                       </span>
                     ) : null}
@@ -2110,29 +2124,29 @@ export function ClearChamberApp({
 
                   {simulation ? (
                     <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-                      <div className="rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] p-4">
-                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1E3A5F]">
+                      <div className="rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 p-4">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E5BE73]">
                           Plaintiff / Complainant
                         </p>
-                        <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#0F172A]">
+                        <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#F8F4F0]">
                           {simulation.plaintiff.map((p) => (
                             <li key={p}>• {p}</li>
                           ))}
                         </ul>
                       </div>
 
-                      <div className="rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] p-4">
-                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1E3A5F]">
+                      <div className="rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 p-4">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E5BE73]">
                           Defense / Respondent
                         </p>
-                        <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#0F172A]">
+                        <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#F8F4F0]">
                           {simulation.defense.map((p) => (
                             <li key={p}>• {p}</li>
                           ))}
                         </ul>
                       </div>
 
-                      <div className="rounded-lg border border-[#0F172A] bg-[#0F172A] p-4 text-[#FFFEF9]">
+                      <div className="rounded-lg border border-[#E5BE73]/45 bg-[#1B060D] p-4 text-[#FFFEF9]">
                         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#DFC17E]">
                           Bench / Judge Focus
                         </p>
@@ -2155,27 +2169,27 @@ export function ClearChamberApp({
               {SAMPLE_NOTICES.map((sample) => (
                 <div
                   key={sample.id}
-                  className="legal-rule-top flex flex-col justify-between rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-6 shadow-sm transition hover:border-[#0F172A] hover:shadow-md"
+                  className="legal-rule-top flex flex-col justify-between rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-6 shadow-sm transition hover:border-[#E5BE73]/45 hover:shadow-md"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 border-b border-[#E2DFD7] pb-2.5">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1E3A5F]">
+                    <div className="flex items-center justify-between gap-2 border-b border-[#F8F4F0]/12 pb-2.5">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E5BE73]">
                         {sample.docketCode}
                       </span>
-                      <span className="rounded border border-[#D8D3C8] bg-[#F8F6F0] px-2 py-0.5 font-mono text-[10px] text-[#475569]">
+                      <span className="rounded border border-[#E5BE73]/25 bg-[#1C060D]/80 px-2 py-0.5 font-mono text-[10px] text-[#D8C7CB]">
                         {sample.tag}
                       </span>
                     </div>
                     <p className="mt-3 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B48A3E]">
                       {sample.category}
                     </p>
-                    <h2 className="mt-1 font-serif text-xl font-bold leading-snug text-[#0F172A]">
+                    <h2 className="mt-1 font-serif text-xl font-bold leading-snug text-[#F8F4F0]">
                       {sample.title}
                     </h2>
-                    <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
+                    <p className="mt-2 text-xs leading-relaxed text-[#C8B2B9]">
                       {sample.summary}
                     </p>
-                    <p className="mt-4 rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] p-3 font-mono text-[11px] leading-relaxed text-[#334155]">
+                    <p className="mt-4 rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 p-3 font-mono text-[11px] leading-relaxed text-[#E5D8DC]">
                       &ldquo;{sample.text}&rdquo;
                     </p>
                   </div>
@@ -2183,7 +2197,7 @@ export function ClearChamberApp({
                   <button
                     type="button"
                     onClick={() => handleLoadSample(sample)}
-                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-2.5 text-xs font-semibold text-[#FFFEF9] transition hover:bg-[#1E293B]"
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1B060D] px-4 py-2.5 text-xs font-semibold text-[#FFFEF9] transition hover:bg-[#2C0B16]"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-[#DFC17E]" aria-hidden="true" />
                     Load into Notice Reader
@@ -2196,29 +2210,29 @@ export function ClearChamberApp({
           {/* VIEW 3: NEXT-DATE CHECKLIST */}
           {activeView === "checklist" ? (
             <div className="space-y-6">
-              <div className="rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-6 shadow-sm">
+              <div className="rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-6 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-serif text-2xl font-bold text-[#0F172A]">
+                    <h2 className="font-serif text-2xl font-bold text-[#F8F4F0]">
                       Preparation Progress
                     </h2>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-[#C8B2B9]">
                       {completedCount} of {checklist.length} action items completed
                     </p>
                   </div>
-                  <span className="font-mono text-2xl font-bold text-[#0F172A]">
+                  <span className="font-mono text-2xl font-bold text-[#F8F4F0]">
                     {progressPct}%
                   </span>
                 </div>
-                <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[#E2DFD7]">
+                <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[#F8F4F0]/14">
                   <div
-                    className="h-full rounded-full bg-[#0F172A] transition-all duration-300"
+                    className="h-full rounded-full bg-[#1B060D] transition-all duration-300"
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-6 shadow-sm">
+              <div className="rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-6 shadow-sm">
                 <form
                   onSubmit={handleAddCustomTask}
                   className="mb-5 flex flex-col gap-2 sm:flex-row"
@@ -2228,19 +2242,19 @@ export function ClearChamberApp({
                     value={newTaskText}
                     onChange={(e) => setNewTaskText(e.target.value)}
                     placeholder="Add a hearing prep step or document to bring..."
-                    className="flex-1 rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+                    className="flex-1 rounded-lg border border-[#E5BE73]/30 bg-[#1C060D]/80 px-3.5 py-2.5 text-sm text-[#F8F4F0] placeholder:text-[#B69BA4]/60 focus:border-[#E5BE73]/45 focus:bg-[#280A14] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={!newTaskText.trim()}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-2.5 text-sm font-semibold text-[#FFFEF9] transition hover:bg-[#1E293B] disabled:opacity-40"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1B060D] px-4 py-2.5 text-sm font-semibold text-[#FFFEF9] transition hover:bg-[#2C0B16] disabled:opacity-40"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     Add Step
                   </button>
                 </form>
 
-                <ul className="divide-y divide-[#E2DFD7]">
+                <ul className="divide-y divide-[#F8F4F0]/10">
                   {checklist.map((item) => (
                     <li
                       key={item.id}
@@ -2251,13 +2265,13 @@ export function ClearChamberApp({
                           type="checkbox"
                           checked={item.done}
                           onChange={() => toggleChecklistItem(item.id)}
-                          className="mt-0.5 h-4 w-4 accent-[#0F172A]"
+                          className="mt-0.5 h-4 w-4 accent-[#E5BE73]"
                         />
                         <span
                           className={`text-sm leading-snug ${
                             item.done
-                              ? "text-[#94A3B8] line-through"
-                              : "text-[#0F172A]"
+                              ? "text-[#B69BA4] line-through"
+                              : "text-[#F8F4F0]"
                           }`}
                         >
                           {item.label}
@@ -2265,7 +2279,7 @@ export function ClearChamberApp({
                       </label>
                       <div className="flex shrink-0 items-center gap-2">
                         {item.source ? (
-                          <span className="hidden rounded border border-[#E2DFD7] bg-[#F8F6F0] px-2 py-0.5 font-mono text-[10px] text-[#64748B] sm:inline">
+                          <span className="hidden rounded border border-[#F8F4F0]/12 bg-[#1C060D]/80 px-2 py-0.5 font-mono text-[10px] text-[#C8B2B9] sm:inline">
                             {item.source}
                           </span>
                         ) : null}
@@ -2273,7 +2287,7 @@ export function ClearChamberApp({
                           type="button"
                           onClick={() => deleteChecklistItem(item.id)}
                           aria-label="Remove item"
-                          className="rounded p-1 text-[#94A3B8] transition hover:bg-[#F2F0EB] hover:text-[#0F172A]"
+                          className="rounded p-1 text-[#B69BA4] transition hover:bg-[#2C0B16] hover:text-[#F8F4F0]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -2367,71 +2381,71 @@ export function ClearChamberApp({
                     href={ECOURTS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="legal-rule-top flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-4 shadow-sm transition hover:border-[#0F172A] sm:p-5"
+                    className="legal-rule-top flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-4 shadow-sm transition hover:border-[#E5BE73]/45 sm:p-5"
                   >
                     <div className="min-w-0">
                       <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#1E3A8A]">
                         Official Portal
                       </p>
-                      <h2 className="mt-1 font-serif text-xl font-bold text-[#0F172A]">
+                      <h2 className="mt-1 font-serif text-xl font-bold text-[#F8F4F0]">
                         eCourts Services
                       </h2>
-                      <p className="mt-0.5 text-xs text-[#64748B]">
+                      <p className="mt-0.5 text-xs text-[#C8B2B9]">
                         Case status, cause lists &amp; High Court orders
                       </p>
                     </div>
-                    <ExternalLink className="h-4 w-4 shrink-0 text-[#0F172A]" />
+                    <ExternalLink className="h-4 w-4 shrink-0 text-[#F8F4F0]" />
                   </a>
 
                   <a
                     href={INDIA_CODE_HOME}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="legal-rule-top flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-4 shadow-sm transition hover:border-[#0F172A] sm:p-5"
+                    className="legal-rule-top flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-4 shadow-sm transition hover:border-[#E5BE73]/45 sm:p-5"
                   >
                     <div className="min-w-0">
                       <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#166534]">
                         Bare Acts
                       </p>
-                      <h2 className="mt-1 font-serif text-xl font-bold text-[#0F172A]">
+                      <h2 className="mt-1 font-serif text-xl font-bold text-[#F8F4F0]">
                         India Code
                       </h2>
-                      <p className="mt-0.5 text-xs text-[#64748B]">
+                      <p className="mt-0.5 text-xs text-[#C8B2B9]">
                         Official Central &amp; State Acts repository
                       </p>
                     </div>
-                    <ExternalLink className="h-4 w-4 shrink-0 text-[#0F172A]" />
+                    <ExternalLink className="h-4 w-4 shrink-0 text-[#F8F4F0]" />
                   </a>
 
                   <a
                     href={INDIAN_KANOON_HOME}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="legal-rule-top flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-4 shadow-sm transition hover:border-[#0F172A] sm:p-5"
+                    className="legal-rule-top flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-4 shadow-sm transition hover:border-[#E5BE73]/45 sm:p-5"
                   >
                     <div className="min-w-0">
                       <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#B48A3E]">
                         Precedent Search
                       </p>
-                      <h2 className="mt-1 font-serif text-xl font-bold text-[#0F172A]">
+                      <h2 className="mt-1 font-serif text-xl font-bold text-[#F8F4F0]">
                         Indian Kanoon
                       </h2>
-                      <p className="mt-0.5 text-xs text-[#64748B]">
+                      <p className="mt-0.5 text-xs text-[#C8B2B9]">
                         Verify judgments &amp; High Court precedent
                       </p>
                     </div>
-                    <ExternalLink className="h-4 w-4 shrink-0 text-[#0F172A]" />
+                    <ExternalLink className="h-4 w-4 shrink-0 text-[#F8F4F0]" />
                   </a>
                 </div>
 
                 {/* Searchable Crosswalk Card */}
-                <div className="w-full min-w-0 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-4 shadow-sm sm:p-6">
+                <div className="w-full min-w-0 rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-4 shadow-sm sm:p-6">
                   <div className="legal-rule-bottom flex flex-wrap items-end justify-between gap-3 pb-4">
                     <div className="min-w-0">
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1E3A5F]">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E5BE73]">
                         Quick Crosswalk · 2023 Criminal Codes
                       </p>
-                      <h2 className="mt-0.5 break-words font-serif text-2xl font-bold text-[#0F172A]">
+                      <h2 className="mt-0.5 break-words font-serif text-2xl font-bold text-[#F8F4F0]">
                         BNS ↔ IPC · BNSS ↔ CrPC · BSA ↔ IEA
                       </h2>
                     </div>
@@ -2445,8 +2459,8 @@ export function ClearChamberApp({
                             onClick={() => setLawFamilyFilter(fam)}
                             className={`inline-flex min-h-[34px] items-center justify-center whitespace-nowrap rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-semibold leading-none transition ${
                               lawFamilyFilter === fam
-                                ? "border-[#0F172A] bg-[#0F172A] text-[#FFFEF9]"
-                                : "border-[#D8D3C8] bg-[#F8F6F0] text-[#475569] hover:border-[#0F172A]"
+                                ? "border-[#E5BE73]/45 bg-[#1B060D] text-[#FFFEF9]"
+                                : "border-[#E5BE73]/25 bg-[#1C060D]/80 text-[#D8C7CB] hover:border-[#E5BE73]/45"
                             }`}
                           >
                             {fam === "ALL" ? "All" : fam}
@@ -2457,19 +2471,19 @@ export function ClearChamberApp({
                   </div>
 
                   <div className="relative mt-4">
-                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C8B2B9]" />
                     <input
                       type="text"
                       value={lawSearch}
                       onChange={(e) => setLawSearch(e.target.value)}
                       placeholder="Exact section or keyword (e.g. 420, 482, 65B, bail, cheating)..."
-                      className="w-full rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+                      className="w-full rounded-lg border border-[#E5BE73]/30 bg-[#1C060D]/80 py-2.5 pl-10 pr-4 text-sm text-[#F8F4F0] placeholder:text-[#B69BA4]/60 focus:border-[#E5BE73]/45 focus:bg-[#280A14] focus:outline-none"
                     />
                   </div>
 
                   {groupedLaws.length === 0 ? (
-                    <div className="mt-5 rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] px-4 py-8 text-center">
-                      <p className="text-sm font-semibold text-[#0F172A]">
+                    <div className="mt-5 rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 px-4 py-8 text-center">
+                      <p className="text-sm font-semibold text-[#F8F4F0]">
                         No matching section found — try 420, 482, or &apos;bail&apos;.
                       </p>
                       <button
@@ -2478,7 +2492,7 @@ export function ClearChamberApp({
                           setLawSearch("");
                           setLawFamilyFilter("ALL");
                         }}
-                        className="mt-3 inline-flex min-h-[36px] items-center justify-center whitespace-nowrap rounded-md border border-[#C9C4B8] bg-[#FFFEF9] px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#0F172A]"
+                        className="mt-3 inline-flex min-h-[36px] items-center justify-center whitespace-nowrap rounded-md border border-[#E5BE73]/30 bg-[#280A14] px-3 py-1.5 text-xs font-semibold text-[#F8F4F0] hover:border-[#E5BE73]/45"
                       >
                         Reset Filter
                       </button>
@@ -2487,11 +2501,11 @@ export function ClearChamberApp({
                     <div className="mt-5 space-y-6">
                       {groupedLaws.map(({ family, items }) => (
                         <div key={family} className="w-full min-w-0">
-                          <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#E2DFD7] pb-1.5">
-                            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#1E3A5F]">
+                          <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#F8F4F0]/12 pb-1.5">
+                            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#E5BE73]">
                               {family}
                             </span>
-                            <span className="font-mono text-[10px] text-[#64748B]">
+                            <span className="font-mono text-[10px] text-[#C8B2B9]">
                               {items.length}{" "}
                               {items.length === 1 ? "entry" : "entries"}
                             </span>
@@ -2502,23 +2516,23 @@ export function ClearChamberApp({
                             {items.map((entry) => (
                               <div
                                 key={entry.id}
-                                className="w-full min-w-0 rounded-lg border border-[#D8D3C8] bg-[#F8F6F0] p-3.5"
+                                className="w-full min-w-0 rounded-lg border border-[#E5BE73]/25 bg-[#1C060D]/80 p-3.5"
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                                   <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs font-bold">
-                                    <span className="text-[#0F172A]">
+                                    <span className="text-[#F8F4F0]">
                                       {entry.legacyAct} {entry.legacySection}
                                     </span>
-                                    <span className="text-[#64748B]">→</span>
+                                    <span className="text-[#C8B2B9]">→</span>
                                     <span className="text-[#7C5B1D]">
                                       {entry.newAct} {entry.newSection}
                                     </span>
                                   </div>
-                                  <span className="rounded border border-[#D8D3C8] bg-[#FFFEF9] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-[#475569]">
+                                  <span className="rounded border border-[#E5BE73]/25 bg-[#280A14] px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-[#D8C7CB]">
                                     {entry.family}
                                   </span>
                                 </div>
-                                <p className="mt-1.5 break-words text-xs leading-relaxed text-[#334155]">
+                                <p className="mt-1.5 break-words text-xs leading-relaxed text-[#E5D8DC]">
                                   {entry.subject}
                                 </p>
                                 <div className="mt-3 flex flex-wrap gap-2">
@@ -2526,7 +2540,7 @@ export function ClearChamberApp({
                                     href={entry.indiaCodeUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded border border-[#C9C4B8] bg-[#FFFEF9] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#0F172A]"
+                                    className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded border border-[#E5BE73]/30 bg-[#280A14] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#F8F4F0]"
                                   >
                                     India Code
                                     <ExternalLink className="h-3 w-3" />
@@ -2535,7 +2549,7 @@ export function ClearChamberApp({
                                     href={entry.kanoonUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded border border-[#1E3A5F]/40 bg-[#1E3A5F]/5 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#1E3A5F]"
+                                    className="inline-flex min-h-[34px] items-center justify-center gap-1 whitespace-nowrap rounded border border-[#E5BE73]/50/40 bg-[#E5BE73]/5 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#E5BE73]"
                                   >
                                     Indian Kanoon
                                     <ExternalLink className="h-3 w-3" />
@@ -2549,7 +2563,7 @@ export function ClearChamberApp({
                           <div className="hidden md:block">
                             <table className="w-full border-collapse text-left text-xs">
                               <thead>
-                                <tr className="border-b border-[#C9C4B8] font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                                <tr className="border-b border-[#E5BE73]/30 font-mono text-[10px] uppercase tracking-wider text-[#C8B2B9]">
                                   <th className="py-2 pr-4">Legacy Code</th>
                                   <th className="py-2 pr-4">New Law (2023)</th>
                                   <th className="py-2 pr-4">Subject</th>
@@ -2558,19 +2572,19 @@ export function ClearChamberApp({
                                   </th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-[#E2DFD7]">
+                              <tbody className="divide-y divide-[#F8F4F0]/10">
                                 {items.map((entry) => (
                                   <tr
                                     key={entry.id}
-                                    className="hover:bg-[#F8F6F0]"
+                                    className="hover:bg-[#1C060D]/80"
                                   >
-                                    <td className="py-2.5 pr-4 font-mono font-semibold text-[#0F172A] whitespace-nowrap">
+                                    <td className="py-2.5 pr-4 font-mono font-semibold text-[#F8F4F0] whitespace-nowrap">
                                       Sec {entry.legacySection} {entry.legacyAct}
                                     </td>
                                     <td className="py-2.5 pr-4 font-mono font-semibold text-[#7C5B1D] whitespace-nowrap">
                                       ↔ Sec {entry.newSection} {entry.newAct}
                                     </td>
-                                    <td className="py-2.5 pr-4 text-[#334155]">
+                                    <td className="py-2.5 pr-4 text-[#E5D8DC]">
                                       {entry.subject}
                                     </td>
                                     <td className="py-2.5 text-right whitespace-nowrap">
@@ -2579,7 +2593,7 @@ export function ClearChamberApp({
                                           href={entry.indiaCodeUrl}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="inline-flex items-center gap-1 rounded border border-[#C9C4B8] bg-[#FFFEF9] px-2 py-1 font-mono text-[10px] font-semibold text-[#0F172A] hover:border-[#0F172A]"
+                                          className="inline-flex items-center gap-1 rounded border border-[#E5BE73]/30 bg-[#280A14] px-2 py-1 font-mono text-[10px] font-semibold text-[#F8F4F0] hover:border-[#E5BE73]/45"
                                         >
                                           India Code
                                           <ExternalLink className="h-3 w-3" />
@@ -2588,7 +2602,7 @@ export function ClearChamberApp({
                                           href={entry.kanoonUrl}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="inline-flex items-center gap-1 rounded border border-[#1E3A5F]/40 bg-[#1E3A5F]/5 px-2 py-1 font-mono text-[10px] font-semibold text-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white"
+                                          className="inline-flex items-center gap-1 rounded border border-[#E5BE73]/50/40 bg-[#E5BE73]/5 px-2 py-1 font-mono text-[10px] font-semibold text-[#E5BE73] hover:bg-[#E5BE73] hover:text-white"
                                         >
                                           Indian Kanoon
                                           <ExternalLink className="h-3 w-3" />
@@ -2605,7 +2619,7 @@ export function ClearChamberApp({
                     </div>
                   )}
 
-                  <p className="mt-5 border-t border-[#E2DFD7] pt-3 text-[11px] leading-relaxed text-[#64748B]">
+                  <p className="mt-5 border-t border-[#F8F4F0]/12 pt-3 text-[11px] leading-relaxed text-[#C8B2B9]">
                     Reference links point to official external sources (India Code
                     / eCourts / Indian Kanoon). Always verify verbatim statutory
                     text and current precedent before filing.
@@ -2619,29 +2633,29 @@ export function ClearChamberApp({
           {activeView === "partners" ? (
             <div className="space-y-6">
               {/* BCI Rule 36 Compliance Notice */}
-              <div className="legal-rule-top rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-5 shadow-sm">
+              <div className="legal-rule-top rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-5 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="max-w-4xl">
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1E3A5F]">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E5BE73]">
                       Bar Council of India Rule 36 · Factual Directory
                     </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#334155]">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#E5D8DC]">
                       {BCI_RULE_36_NOTICE}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded border border-[#D8D3C8] bg-[#F8F6F0] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
+                  <span className="shrink-0 rounded border border-[#E5BE73]/25 bg-[#1C060D]/80 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#D8C7CB]">
                     Sorted A–Z
                   </span>
                 </div>
               </div>
 
               {/* Court & Practice Area Filters */}
-              <div className="rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-5 shadow-sm">
+              <div className="rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-5 shadow-sm">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
                   <div className="md:col-span-5">
                     <label
                       htmlFor="cc-court-filter"
-                      className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]"
+                      className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C8B2B9]"
                     >
                       Court / Jurisdiction
                     </label>
@@ -2653,7 +2667,7 @@ export function ClearChamberApp({
                           e.target.value as CourtJurisdiction | "ALL",
                         )
                       }
-                      className="mt-1.5 w-full rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+                      className="mt-1.5 w-full rounded-lg border border-[#E5BE73]/30 bg-[#1C060D]/80 px-3 py-2 text-sm text-[#F8F4F0] focus:border-[#E5BE73]/45 focus:bg-[#280A14] focus:outline-none"
                     >
                       <option value="ALL">All Courts &amp; Jurisdictions</option>
                       {COURT_JURISDICTIONS.map((court) => (
@@ -2665,7 +2679,7 @@ export function ClearChamberApp({
                   </div>
 
                   <div className="md:col-span-7">
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C8B2B9]">
                       Practice Area
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -2676,8 +2690,8 @@ export function ClearChamberApp({
                           onClick={() => setPracticeFilter(area)}
                           className={`rounded-md border px-2.5 py-1 font-mono text-[10.5px] font-semibold transition ${
                             practiceFilter === area
-                              ? "border-[#0F172A] bg-[#0F172A] text-[#FFFEF9]"
-                              : "border-[#D8D3C8] bg-[#F8F6F0] text-[#475569] hover:border-[#0F172A]"
+                              ? "border-[#E5BE73]/45 bg-[#1B060D] text-[#FFFEF9]"
+                              : "border-[#E5BE73]/25 bg-[#1C060D]/80 text-[#D8C7CB] hover:border-[#E5BE73]/45"
                           }`}
                         >
                           {area === "ALL" ? "All Areas" : area}
@@ -2704,15 +2718,15 @@ export function ClearChamberApp({
                 }).map((chamber) => (
                   <article
                     key={chamber.id}
-                    className="legal-rule-top flex flex-col justify-between rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-6 shadow-sm"
+                    className="legal-rule-top flex flex-col justify-between rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-6 shadow-sm"
                   >
                     <div>
-                      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E2DFD7] pb-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#F8F4F0]/12 pb-3">
                         <div>
-                          <h2 className="font-serif text-xl font-bold text-[#0F172A]">
+                          <h2 className="font-serif text-xl font-bold text-[#F8F4F0]">
                             {chamber.name}
                           </h2>
-                          <p className="mt-0.5 text-xs font-medium text-[#1E3A5F]">
+                          <p className="mt-0.5 text-xs font-medium text-[#E5BE73]">
                             {chamber.court} · {chamber.city}
                           </p>
                         </div>
@@ -2725,18 +2739,18 @@ export function ClearChamberApp({
 
                       <dl className="mt-4 space-y-2 text-xs">
                         <div className="flex flex-wrap gap-x-2">
-                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#C8B2B9]">
                             Enrolment:
                           </dt>
-                          <dd className="font-mono font-medium text-[#0F172A]">
+                          <dd className="font-mono font-medium text-[#F8F4F0]">
                             {chamber.enrolmentNo} · {chamber.barAssociation}
                           </dd>
                         </div>
                         <div className="flex flex-wrap gap-x-2">
-                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#C8B2B9]">
                             Qualifications:
                           </dt>
-                          <dd className="text-[#334155]">
+                          <dd className="text-[#E5D8DC]">
                             {chamber.qualifications}
                           </dd>
                         </div>
@@ -2744,7 +2758,7 @@ export function ClearChamberApp({
                           {chamber.practiceAreas.map((area) => (
                             <span
                               key={area}
-                              className="rounded border border-[#D8D3C8] bg-[#F8F6F0] px-2 py-0.5 font-mono text-[10px] text-[#334155]"
+                              className="rounded border border-[#E5BE73]/25 bg-[#1C060D]/80 px-2 py-0.5 font-mono text-[10px] text-[#E5D8DC]"
                             >
                               {area}
                             </span>
@@ -2752,13 +2766,13 @@ export function ClearChamberApp({
                         </div>
                       </dl>
 
-                      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-[#E2DFD7] pt-3 font-mono text-[11px] text-[#475569]">
+                      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 border-t border-[#F8F4F0]/12 pt-3 font-mono text-[11px] text-[#D8C7CB]">
                         <span className="inline-flex items-center gap-1.5">
-                          <Mail className="h-3.5 w-3.5 text-[#1E3A5F]" />
+                          <Mail className="h-3.5 w-3.5 text-[#E5BE73]" />
                           {chamber.contact.email}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                          <Phone className="h-3.5 w-3.5 text-[#1E3A5F]" />
+                          <Phone className="h-3.5 w-3.5 text-[#E5BE73]" />
                           {chamber.contact.phone}
                         </span>
                       </div>
@@ -2767,7 +2781,7 @@ export function ClearChamberApp({
                     <button
                       type="button"
                       onClick={() => handleOpenInquiryModal(chamber)}
-                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-2.5 text-xs font-semibold text-[#FFFEF9] transition hover:bg-[#1E293B]"
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1B060D] px-4 py-2.5 text-xs font-semibold text-[#FFFEF9] transition hover:bg-[#2C0B16]"
                     >
                       <Mail className="h-3.5 w-3.5 text-[#DFC17E]" />
                       Request Engagement Terms
@@ -2782,19 +2796,19 @@ export function ClearChamberApp({
           {activeView === "export" ? (
             <div className="space-y-6">
               {!result ? (
-                <div className="rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-10 text-center shadow-sm">
-                  <Scale className="mx-auto h-10 w-10 text-[#1E3A5F]" />
-                  <h2 className="mt-3 font-serif text-2xl font-bold text-[#0F172A]">
+                <div className="rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-10 text-center shadow-sm">
+                  <Scale className="mx-auto h-10 w-10 text-[#E5BE73]" />
+                  <h2 className="mt-3 font-serif text-2xl font-bold text-[#F8F4F0]">
                     Analyze a notice first to unlock export
                   </h2>
-                  <p className="mt-1 text-xs text-[#64748B]">
+                  <p className="mt-1 text-xs text-[#C8B2B9]">
                     Run the Notice Reader on a real or sample notice to prepare
                     your formal stamped filing brief.
                   </p>
                   <button
                     type="button"
                     onClick={() => handleLoadSample()}
-                    className="mt-5 rounded-lg bg-[#0F172A] px-5 py-2.5 text-xs font-semibold text-[#FFFEF9] transition hover:bg-[#1E293B]"
+                    className="mt-5 rounded-lg bg-[#1B060D] px-5 py-2.5 text-xs font-semibold text-[#FFFEF9] transition hover:bg-[#2C0B16]"
                   >
                     Load Sample &amp; Analyze
                   </button>
@@ -2802,22 +2816,22 @@ export function ClearChamberApp({
               ) : (
                 <>
                   {/* Gate Controls */}
-                  <div className="no-print rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-6 shadow-sm">
-                    <h2 className="font-serif text-2xl font-bold text-[#0F172A]">
+                  <div className="no-print rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-6 shadow-sm">
+                    <h2 className="font-serif text-2xl font-bold text-[#F8F4F0]">
                       Human-Review Export Gate
                     </h2>
-                    <p className="mt-1 text-sm text-[#64748B]">
+                    <p className="mt-1 text-sm text-[#C8B2B9]">
                       Download and print actions remain locked until you confirm
                       every hearing date, citation, and draft point against
                       official court records.
                     </p>
 
-                    <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] p-4 text-sm text-[#0F172A]">
+                    <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-[#E5BE73]/30 bg-[#1C060D]/80 p-4 text-sm text-[#F8F4F0]">
                       <input
                         type="checkbox"
                         checked={reviewConfirmed}
                         onChange={(e) => setReviewConfirmed(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 accent-[#0F172A]"
+                        className="mt-0.5 h-4 w-4 accent-[#E5BE73]"
                       />
                       <span>
                         I have reviewed the summary and verified all hearing dates
@@ -2830,7 +2844,7 @@ export function ClearChamberApp({
                       <button
                         type="button"
                         onClick={handleCopySummary}
-                        className="inline-flex items-center gap-2 rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-4 py-2.5 text-sm font-semibold text-[#0F172A] transition hover:border-[#0F172A]"
+                        className="inline-flex items-center gap-2 rounded-lg border border-[#E5BE73]/30 bg-[#280A14] px-4 py-2.5 text-sm font-semibold text-[#F8F4F0] transition hover:border-[#E5BE73]/45"
                       >
                         <ClipboardCopy className="h-4 w-4" />
                         {copiedSummary ? "Copied!" : "Copy Summary"}
@@ -2840,7 +2854,7 @@ export function ClearChamberApp({
                         type="button"
                         disabled={!reviewConfirmed}
                         onClick={handleDownloadBrief}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#0F172A] px-4 py-2.5 text-sm font-semibold text-[#FFFEF9] transition hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:bg-[#E2DFD7] disabled:text-[#64748B]"
+                        className="inline-flex items-center gap-2 rounded-lg bg-[#1B060D] px-4 py-2.5 text-sm font-semibold text-[#FFFEF9] transition hover:bg-[#2C0B16] disabled:cursor-not-allowed disabled:bg-[#F8F4F0]/14 disabled:text-[#C8B2B9]"
                       >
                         <Download className="h-4 w-4" />
                         Download Brief (.txt)
@@ -2850,7 +2864,7 @@ export function ClearChamberApp({
                         type="button"
                         disabled={!reviewConfirmed}
                         onClick={handlePrintBrief}
-                        className="inline-flex items-center gap-2 rounded-lg border border-[#0F172A] bg-[#FFFEF9] px-4 py-2.5 text-sm font-semibold text-[#0F172A] transition hover:bg-[#0F172A] hover:text-[#FFFEF9] disabled:cursor-not-allowed disabled:border-[#E2DFD7] disabled:text-[#94A3B8]"
+                        className="inline-flex items-center gap-2 rounded-lg border border-[#E5BE73]/45 bg-[#280A14] px-4 py-2.5 text-sm font-semibold text-[#F8F4F0] transition hover:bg-[#1B060D] hover:text-[#FFFEF9] disabled:cursor-not-allowed disabled:border-[#F8F4F0]/12 disabled:text-[#B69BA4]"
                       >
                         <Printer className="h-4 w-4" />
                         Print Brief (A4)
@@ -2859,7 +2873,7 @@ export function ClearChamberApp({
                   </div>
 
                   {/* Formal A4 Filing Brief Preview */}
-                  <article className="print-brief-sheet legal-margin-sheet min-w-0 rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] py-6 pl-7 pr-4 shadow-md sm:py-8 sm:pl-14 sm:pr-8">
+                  <article className="print-brief-sheet legal-margin-sheet min-w-0 rounded-xl border border-[#E5BE73]/30 bg-[#280A14] py-6 pl-7 pr-4 shadow-md sm:py-8 sm:pl-14 sm:pr-8">
                     <div className="legal-rule-bottom flex flex-wrap items-center justify-between gap-4 pb-5">
                       <ClearChamberLogo
                         size="lg"
@@ -2882,37 +2896,37 @@ export function ClearChamberApp({
                       </div>
                     </div>
 
-                    <div className="legal-header-rule my-5 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#475569]">
+                    <div className="legal-header-rule my-5 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#D8C7CB]">
                       <div className="flex flex-wrap justify-between gap-2">
                         <span>
-                          <strong className="text-[#0F172A]">DOCKET REF:</strong>{" "}
+                          <strong className="text-[#F8F4F0]">DOCKET REF:</strong>{" "}
                           {refId}
                         </span>
                         <span>
-                          <strong className="text-[#0F172A]">MODE:</strong>{" "}
+                          <strong className="text-[#F8F4F0]">MODE:</strong>{" "}
                           {isFirm ? "FIRM (B2B)" : "CITIZEN PREP"}
                         </span>
                         <span>
-                          <strong className="text-[#0F172A]">ENGINE:</strong>{" "}
+                          <strong className="text-[#F8F4F0]">ENGINE:</strong>{" "}
                           0-TOKEN LOCAL
                         </span>
                         <span>
-                          <strong className="text-[#0F172A]">PACK:</strong>{" "}
+                          <strong className="text-[#F8F4F0]">PACK:</strong>{" "}
                           {result.pack_id}
                         </span>
                         <span>
-                          <strong className="text-[#0F172A]">LANG:</strong>{" "}
+                          <strong className="text-[#F8F4F0]">LANG:</strong>{" "}
                           {activeLang.code.toUpperCase()} · {activeLang.nativeName}
                         </span>
                       </div>
                     </div>
 
-                    <div className="space-y-5 text-sm leading-relaxed text-[#0F172A]">
+                    <div className="space-y-5 text-sm leading-relaxed text-[#F8F4F0]">
                       <div>
                         <h3 className="font-serif text-xl font-bold">
                           I. Plain-English Summary
                         </h3>
-                        <p className="mt-1.5 text-[#334155]">
+                        <p className="mt-1.5 text-[#E5D8DC]">
                           {result.plain_summary}
                         </p>
                       </div>
@@ -2926,19 +2940,19 @@ export function ClearChamberApp({
                             result.matches.map((m) => (
                               <li
                                 key={m.term}
-                                className="rounded border border-[#E2DFD7] bg-[#F8F6F0] px-3 py-2"
+                                className="rounded border border-[#F8F4F0]/12 bg-[#1C060D]/80 px-3 py-2"
                               >
                                 <strong className="capitalize">{m.term}</strong>{" "}
                                 — {m.plain_english}
                                 {isFirm ? (
-                                  <span className="ml-1 font-mono text-[10.5px] text-[#475569]">
+                                  <span className="ml-1 font-mono text-[10.5px] text-[#D8C7CB]">
                                     [{m.citation}]
                                   </span>
                                 ) : null}
                               </li>
                             ))
                           ) : (
-                            <li className="text-[#64748B]">
+                            <li className="text-[#C8B2B9]">
                               No specific court jargon detected.
                             </li>
                           )}
@@ -2953,7 +2967,7 @@ export function ClearChamberApp({
                           NEXT VAIDHA / HEARING DATE:{" "}
                           {result.next_vaidha?.date_text ?? "NOT DETECTED"}
                         </p>
-                        <ul className="mt-2 space-y-1 text-xs text-[#334155]">
+                        <ul className="mt-2 space-y-1 text-xs text-[#E5D8DC]">
                           {result.action_checklist.map((step) => (
                             <li key={step}>☐ {step}</li>
                           ))}
@@ -2961,7 +2975,7 @@ export function ClearChamberApp({
                       </div>
                     </div>
 
-                    <div className="legal-rule-top mt-8 flex flex-wrap items-center justify-between gap-2 pt-4 text-[11px] text-[#64748B]">
+                    <div className="legal-rule-top mt-8 flex flex-wrap items-center justify-between gap-2 pt-4 text-[11px] text-[#C8B2B9]">
                       <span>
                         Prepared with ClearChamber — workflow assistance only,
                         not legal advice.
@@ -2988,25 +3002,25 @@ export function ClearChamberApp({
             type="button"
             aria-label="Close modal"
             onClick={() => setInquiryChamber(null)}
-            className="fixed inset-0 bg-[#0F172A]/40 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#1B060D]/40 backdrop-blur-[1px]"
           />
-          <div className="legal-rule-top relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#C9C4B8] bg-[#FFFEF9] p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#E2DFD7] pb-3">
+          <div className="legal-rule-top relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#E5BE73]/30 bg-[#280A14] p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[#F8F4F0]/12 pb-3">
               <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1E3A5F]">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E5BE73]">
                   User-Initiated Inquiry · No Referral Fee
                 </p>
-                <h2 className="mt-1 font-serif text-2xl font-bold text-[#0F172A]">
+                <h2 className="mt-1 font-serif text-2xl font-bold text-[#F8F4F0]">
                   {inquiryChamber.name}
                 </h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#C8B2B9]">
                   {inquiryChamber.court} · Ref: {refId}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setInquiryChamber(null)}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#D8D3C8] text-[#475569] hover:border-[#0F172A]"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5BE73]/25 text-[#D8C7CB] hover:border-[#E5BE73]/45"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -3014,7 +3028,7 @@ export function ClearChamberApp({
 
             <div className="mt-4 space-y-3 text-xs">
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-[#C8B2B9]">
                   Your Name
                 </label>
                 <input
@@ -3022,11 +3036,11 @@ export function ClearChamberApp({
                   value={inquiryName}
                   onChange={(e) => setInquiryName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="mt-1 w-full rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#E5BE73]/30 bg-[#1C060D]/80 px-3 py-2 text-sm text-[#F8F4F0] focus:border-[#E5BE73]/45 focus:bg-[#280A14] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-[#C8B2B9]">
                   Your Email or Phone
                 </label>
                 <input
@@ -3034,21 +3048,21 @@ export function ClearChamberApp({
                   value={inquiryContact}
                   onChange={(e) => setInquiryContact(e.target.value)}
                   placeholder="e.g. name@example.com or +91 ..."
-                  className="mt-1 w-full rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] px-3 py-2 text-sm text-[#0F172A] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#E5BE73]/30 bg-[#1C060D]/80 px-3 py-2 text-sm text-[#F8F4F0] focus:border-[#E5BE73]/45 focus:bg-[#280A14] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-wider text-[#64748B]">
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-[#C8B2B9]">
                   Message to Chamber
                 </label>
                 <textarea
                   rows={4}
                   value={inquiryNote}
                   onChange={(e) => setInquiryNote(e.target.value)}
-                  className="mt-1 w-full resize-none rounded-lg border border-[#C9C4B8] bg-[#F8F6F0] p-3 text-sm leading-relaxed text-[#0F172A] focus:border-[#0F172A] focus:bg-[#FFFEF9] focus:outline-none"
+                  className="mt-1 w-full resize-none rounded-lg border border-[#E5BE73]/30 bg-[#1C060D]/80 p-3 text-sm leading-relaxed text-[#F8F4F0] focus:border-[#E5BE73]/45 focus:bg-[#280A14] focus:outline-none"
                 />
               </div>
-              <p className="rounded-lg border border-[#E2DFD7] bg-[#F8F6F0] p-2.5 text-[11px] leading-relaxed text-[#64748B]">
+              <p className="rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 p-2.5 text-[11px] leading-relaxed text-[#C8B2B9]">
                 Fee and engagement terms are agreed privately between you and the
                 advocate. Sample chambers use placeholder `.example` addresses for
                 demo purposes.
@@ -3059,7 +3073,7 @@ export function ClearChamberApp({
               <button
                 type="button"
                 onClick={() => void handleCopyInquiry(inquiryChamber)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9C4B8] bg-[#FFFEF9] px-3.5 py-2 text-xs font-semibold text-[#0F172A] hover:border-[#0F172A]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5BE73]/30 bg-[#280A14] px-3.5 py-2 text-xs font-semibold text-[#F8F4F0] hover:border-[#E5BE73]/45"
               >
                 {copiedInquiry ? (
                   <Check className="h-3.5 w-3.5 text-[#166534]" />
@@ -3072,7 +3086,7 @@ export function ClearChamberApp({
                 href={`mailto:${inquiryChamber.contact.email}?subject=${encodeURIComponent(
                   `Engagement Terms Inquiry — ${inquiryChamber.court} (Ref: ${refId})`,
                 )}&body=${encodeURIComponent(buildInquiryBody(inquiryChamber))}`}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-4 py-2 text-xs font-semibold text-[#FFFEF9] hover:bg-[#1E293B]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B060D] px-4 py-2 text-xs font-semibold text-[#FFFEF9] hover:bg-[#2C0B16]"
               >
                 <Mail className="h-3.5 w-3.5 text-[#DFC17E]" />
                 Open Email Draft
@@ -3083,15 +3097,15 @@ export function ClearChamberApp({
       ) : null}
 
       {/* Clear Legal Disclaimer Footer */}
-      <footer className="cc-safe-bottom mt-auto w-full border-t border-[#D8D3C8] bg-[#FFFEF9]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-[#64748B] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <footer className="cc-safe-bottom mt-auto w-full border-t border-[#E5BE73]/25 bg-[#280A14]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-[#C8B2B9] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p className="max-w-4xl leading-relaxed">
-            <strong className="font-semibold text-[#0F172A]">
+            <strong className="font-semibold text-[#F8F4F0]">
               {ui.disclaimerPrefix}
             </strong>{" "}
             {ui.disclaimerBody}
           </p>
-          <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#64748B]">
+          <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#C8B2B9]">
             CC · ClearChamber
           </span>
         </div>

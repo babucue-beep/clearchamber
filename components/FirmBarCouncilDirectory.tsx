@@ -52,18 +52,18 @@ export function FirmBarCouncilDirectory() {
   return (
     <section
       aria-label="Bar Council and Committee Registry"
-      className="no-print w-full min-w-0 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 sm:p-6"
+      className="no-print w-full min-w-0 rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-4 sm:p-6"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F8F4F0]/12 pb-4">
         <div className="flex min-w-0 items-center gap-3">
           <BarCouncilRadialMeter size={46} />
           <div className="min-w-0">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2563EB]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E5BE73]">
               Institutional Reference
             </p>
-            <h2 className="mt-0.5 flex items-center gap-2 text-lg font-semibold text-[#111827]">
+            <h2 className="mt-0.5 flex items-center gap-2 text-lg font-semibold text-[#F8F4F0]">
               <Building
-                className="h-4 w-4 shrink-0 text-[#2563EB]"
+                className="h-4 w-4 shrink-0 text-[#E5BE73]"
                 aria-hidden="true"
               />
               Bar Council &amp; Committee Registry
@@ -72,7 +72,7 @@ export function FirmBarCouncilDirectory() {
         </div>
 
         {/* Council Switcher */}
-        <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1">
+        <div className="flex shrink-0 items-center gap-1 rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 p-1">
           {BAR_COUNCILS.map((council) => {
             const active = council.id === councilId;
             return (
@@ -85,8 +85,8 @@ export function FirmBarCouncilDirectory() {
                 }}
                 className={`inline-flex min-h-[32px] shrink-0 items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium leading-none transition ${
                   active
-                    ? "bg-[#2563EB] text-white"
-                    : "text-[#475569] hover:text-[#111827]"
+                    ? "bg-[#E5BE73] text-[#19050C]"
+                    : "text-[#D8C7CB] hover:text-[#F8F4F0]"
                 }`}
               >
                 {council.shortName}
@@ -96,8 +96,8 @@ export function FirmBarCouncilDirectory() {
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-[#475569]">
-        <strong className="font-semibold text-[#111827]">
+      <p className="mt-3 text-xs text-[#D8C7CB]">
+        <strong className="font-semibold text-[#F8F4F0]">
           {activeCouncil.name}
         </strong>{" "}
         · {activeCouncil.jurisdiction}
@@ -120,8 +120,8 @@ export function FirmBarCouncilDirectory() {
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex min-h-[34px] shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-3 py-1 text-xs font-medium leading-none transition ${
                 active
-                  ? "border-[#2563EB] bg-[#EFF4FF] text-[#1D4ED8]"
-                  : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#2563EB]"
+                  ? "border-[#E5BE73]/55 bg-[#E5BE73]/12 text-[#E5BE73]"
+                  : "border-[#F8F4F0]/12 bg-[#1C060D]/80 text-[#D8C7CB] hover:border-[#E5BE73]/60"
               }`}
             >
               {tab.label}
@@ -132,13 +132,13 @@ export function FirmBarCouncilDirectory() {
 
       {/* Fast Search Input */}
       <div className="relative mt-3">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#C8B2B9]" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter by name, designation, committee, or enrolment no..."
-          className="w-full min-w-0 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-9 pr-3 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+          className="w-full min-w-0 rounded-lg border border-[#F8F4F0]/12 bg-[#1C060D]/80 py-2 pl-9 pr-3 text-sm text-[#F8F4F0] placeholder:text-[#B69BA4]/60 focus:border-[#E5BE73] focus:bg-[#240812]/80 focus:outline-none focus:ring-2 focus:ring-[#E5BE73]/40/15"
         />
       </div>
 
@@ -146,38 +146,38 @@ export function FirmBarCouncilDirectory() {
       <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
         {activeTab === "committees" ? (
           filteredCommittees.length === 0 ? (
-            <p className="col-span-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-6 text-center text-xs text-[#64748B]">
+            <p className="col-span-full rounded-xl border border-[#F8F4F0]/12 bg-[#1C060D]/80 px-4 py-6 text-center text-xs text-[#C8B2B9]">
               No matching committees found for &ldquo;{query}&rdquo;.
             </p>
           ) : (
             filteredCommittees.map((comm) => (
               <article
                 key={comm.id}
-                className="flex w-full min-w-0 flex-col justify-between rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4"
+                className="flex w-full min-w-0 flex-col justify-between rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-4"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="break-words text-sm font-semibold text-[#111827]">
+                    <h3 className="break-words text-sm font-semibold text-[#F8F4F0]">
                       {comm.name}
                     </h3>
-                    <span className="shrink-0 rounded-full bg-[#EFF4FF] px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                    <span className="shrink-0 rounded-full bg-[#E5BE73]/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#E5BE73]">
                       Committee
                     </span>
                   </div>
-                  <p className="mt-1.5 break-words text-xs leading-relaxed text-[#475569]">
+                  <p className="mt-1.5 break-words text-xs leading-relaxed text-[#D8C7CB]">
                     {comm.mandate}
                   </p>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2.5">
-                  <span className="rounded-full bg-[#ECFDF3] px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#027A48]">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F8F4F0]/12 pt-2.5">
+                  <span className="rounded-full bg-[#10B981]/14 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#6EE7B7]">
                     LAST UPDATED: {comm.lastUpdated}
                   </span>
                   <a
                     href={comm.officialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[32px] items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#111827] transition hover:border-[#2563EB] hover:text-[#2563EB]"
+                    className="inline-flex min-h-[32px] items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#F8F4F0]/12 bg-[#240812]/80 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#F8F4F0] transition hover:border-[#E5BE73]/60 hover:text-[#E5BE73]"
                   >
                     Official Source
                     <ExternalLink className="h-3 w-3" />
@@ -187,48 +187,48 @@ export function FirmBarCouncilDirectory() {
             ))
           )
         ) : filteredMembers.length === 0 ? (
-          <p className="col-span-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-6 text-center text-xs text-[#64748B]">
+          <p className="col-span-full rounded-xl border border-[#F8F4F0]/12 bg-[#1C060D]/80 px-4 py-6 text-center text-xs text-[#C8B2B9]">
             No matching records found for &ldquo;{query}&rdquo;.
           </p>
         ) : (
           filteredMembers.map((member) => (
             <article
               key={member.id}
-              className="flex w-full min-w-0 flex-col justify-between rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4"
+              className="flex w-full min-w-0 flex-col justify-between rounded-xl border border-[#F8F4F0]/12 bg-[#240812]/80 p-4"
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h3 className="break-words text-sm font-semibold leading-snug text-[#111827]">
+                  <h3 className="break-words text-sm font-semibold leading-snug text-[#F8F4F0]">
                     {member.name}
                   </h3>
-                  <span className="shrink-0 rounded-full bg-[#EFF4FF] px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                  <span className="shrink-0 rounded-full bg-[#E5BE73]/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#E5BE73]">
                     {member.roleCategory === "office-bearer"
                       ? "Office Bearer"
                       : "Directory"}
                   </span>
                 </div>
-                <p className="mt-1 break-words text-xs font-medium text-[#2563EB]">
+                <p className="mt-1 break-words text-xs font-medium text-[#E5BE73]">
                   {member.designation}
                 </p>
-                <p className="mt-1 break-words text-xs text-[#475569]">
+                <p className="mt-1 break-words text-xs text-[#D8C7CB]">
                   {member.courtOrBar}
                 </p>
                 {member.enrolmentNo ? (
-                  <p className="mt-1 font-mono text-[10.5px] text-[#475569]">
+                  <p className="mt-1 font-mono text-[10.5px] text-[#D8C7CB]">
                     Enrolment: {member.enrolmentNo}
                   </p>
                 ) : null}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-2.5">
-                <span className="rounded-full bg-[#ECFDF3] px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#027A48]">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F8F4F0]/12 pt-2.5">
+                <span className="rounded-full bg-[#10B981]/14 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#6EE7B7]">
                   LAST UPDATED: {member.lastUpdated}
                 </span>
                 <a
                   href={member.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[32px] items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#111827] transition hover:border-[#2563EB] hover:text-[#2563EB]"
+                  className="inline-flex min-h-[32px] items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#F8F4F0]/12 bg-[#240812]/80 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#F8F4F0] transition hover:border-[#E5BE73]/60 hover:text-[#E5BE73]"
                 >
                   Official Source
                   <ExternalLink className="h-3 w-3" />
@@ -240,13 +240,13 @@ export function FirmBarCouncilDirectory() {
       </div>
 
       {/* BCI Rule 36 & DPDP Compliance Footer Note */}
-      <div className="mt-4 flex items-start gap-2 border-t border-[#E2E8F0] pt-3 text-[11px] leading-relaxed text-[#64748B]">
+      <div className="mt-4 flex items-start gap-2 border-t border-[#F8F4F0]/12 pt-3 text-[11px] leading-relaxed text-[#C8B2B9]">
         <Shield
-          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2563EB]"
+          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E5BE73]"
           aria-hidden="true"
         />
         <p>
-          <strong className="font-semibold text-[#111827]">
+          <strong className="font-semibold text-[#F8F4F0]">
             BCI Rule 36 &amp; DPDP Compliance:
           </strong>{" "}
           Read-only institutional reference only; no paid rankings, solicitation,

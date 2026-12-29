@@ -31,7 +31,7 @@ const STAMP_COLORS: Record<StampVariant, { ink: string; border: string; bg: stri
     bg: "rgba(15, 81, 86, 0.05)",
   },
   draft: {
-    ink: "#991B1B",
+    ink: "#FDA4AF",
     border: "rgba(153, 27, 27, 0.75)",
     bg: "rgba(153, 27, 27, 0.04)",
   },
@@ -46,7 +46,7 @@ const STAMP_COLORS: Record<StampVariant, { ink: string; border: string; bg: stri
     bg: "rgba(146, 64, 14, 0.05)",
   },
   confirmed: {
-    ink: "#0F172A",
+    ink: "#E5BE73",
     border: "rgba(15, 23, 42, 0.72)",
     bg: "rgba(15, 23, 42, 0.04)",
   },
