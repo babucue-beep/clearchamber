@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
-import { ArrowDown, ArrowRight, Scale, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowRight, Gavel, Scale, ShieldCheck } from "lucide-react";
 import { FloatingMenuDrawer } from "./FloatingMenuDrawer";
 import { SampleCasePreview, type LandingMode } from "./SampleCasePreview";
 import { CaseJourneyShowcase } from "./CaseJourneyShowcase";
@@ -94,6 +94,29 @@ export function ClearChamberLanding() {
               ? "Decode regional terminology, verify dates, and rehearse arguments before filing—with human approval locked before anything leaves."
               : "No confusing Latin, no scary guesswork. See what a notice actually means, spot your next date, and prepare calmly."}
           </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-6 flex flex-wrap items-center justify-center gap-3"
+          >
+            <Link
+              href={isFirm ? "/firm" : "/workspace"}
+              className="inline-flex items-center gap-2 rounded-full bg-[#E5BE73] px-5 py-2.5 text-xs font-semibold tracking-wide text-[#19050C] shadow-[0_10px_30px_rgba(229,190,115,0.28)] transition hover:bg-[#FCE5B2]"
+            >
+              <span>{isFirm ? "Open Firm Workspace" : "Open Notice Reader"}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              href={isFirm ? "/firm/rti" : "/rti"}
+              className="inline-flex items-center gap-2 rounded-full border border-[#E5BE73]/45 bg-[#260813]/75 px-5 py-2.5 text-xs font-semibold tracking-wide text-[#F8F4F0] backdrop-blur-xl transition hover:border-[#E5BE73] hover:text-[#E5BE73]"
+            >
+              <Gavel className="h-3.5 w-3.5 text-[#E5BE73]" aria-hidden="true" />
+              <span>RTI Tracker · Drafter</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </motion.div>
         </motion.div>
 
         {/* Single interactive focal point inside the hero */}
@@ -220,7 +243,7 @@ export function ClearChamberLanding() {
                   ))}
                 </ul>
 
-                <div>
+                <div className="flex flex-wrap items-center gap-3">
                   <motion.div
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
@@ -234,6 +257,13 @@ export function ClearChamberLanding() {
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </motion.div>
+                  <Link
+                    href={isFirm ? "/firm/rti" : "/rti"}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#E5BE73]/40 bg-[#260813]/75 px-6 py-3.5 text-sm font-semibold text-[#F8F4F0] transition hover:border-[#E5BE73] hover:text-[#E5BE73]"
+                  >
+                    <Gavel className="h-4 w-4 text-[#E5BE73]" aria-hidden="true" />
+                    <span>RTI Tracker</span>
+                  </Link>
                 </div>
               </div>
             </motion.div>

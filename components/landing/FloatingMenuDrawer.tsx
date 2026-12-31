@@ -11,6 +11,8 @@ const NAV_ITEMS = [
   { label: "Citizen & Firm", href: "#modes", external: false },
   { label: "Open Full Workspace", href: "/workspace", external: true },
   { label: "Firm Portal", href: "/firm", external: true },
+  { label: "RTI Tracker (Citizen)", href: "/rti", external: true },
+  { label: "RTI Tracker (Firm)", href: "/firm/rti", external: true },
 ] as const;
 
 export function FloatingMenuDrawer({
