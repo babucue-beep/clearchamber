@@ -17,6 +17,7 @@ import {
   FileSearch,
   FileText,
   Flag,
+  Gavel,
   Info,
   Languages,
   Loader2,
@@ -66,6 +67,7 @@ import {
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { FirmAllCodesSearch } from "@/components/FirmAllCodesSearch";
 import { FirmBarCouncilDirectory } from "@/components/FirmBarCouncilDirectory";
+import { RtiWorkflowPanel } from "@/components/RtiWorkflowPanel";
 import {
   BarCouncilRadialMeter,
   CodesBreakdownBar,
@@ -91,7 +93,14 @@ import {
   type ReaderDrawerTab,
 } from "@/components/StatuteReaderDrawer";
 
-type ViewId = "reader" | "samples" | "checklist" | "laws" | "partners" | "export";
+type ViewId =
+  | "reader"
+  | "samples"
+  | "checklist"
+  | "laws"
+  | "partners"
+  | "rti"
+  | "export";
 
 interface SampleNotice {
   id: string;
@@ -207,13 +216,15 @@ function computeRefId(text: string, mode: ClearChamberMode): string {
 
 export function ClearChamberApp({
   initialMode = "b2c_citizen",
+  initialView = "reader",
 }: {
   initialMode?: ClearChamberMode;
+  initialView?: ViewId;
 }) {
   const [mode, setMode] = React.useState<ClearChamberMode>(initialMode);
   const [showOnboarding, setShowOnboarding] = React.useState(false);
   const [showCitizenStatutes, setShowCitizenStatutes] = React.useState(false);
-  const [activeView, setActiveView] = React.useState<ViewId>("reader");
+  const [activeView, setActiveView] = React.useState<ViewId>(initialView);
   const [sidebarOpen, setSidebarOpen] = React.useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
@@ -857,6 +868,17 @@ export function ClearChamberApp({
       active: activeView === "partners",
       onClick: () => {
         setActiveView("partners");
+        setMobileMenuOpen(false);
+      },
+    },
+    {
+      id: "rti",
+      label: "RTI Tracker",
+      icon: Gavel,
+      badge: "NEW",
+      active: activeView === "rti",
+      onClick: () => {
+        setActiveView("rti");
         setMobileMenuOpen(false);
       },
     },
@@ -3053,6 +3075,10 @@ export function ClearChamberApp({
                 </>
               )}
             </div>
+          ) : null}
+
+          {activeView === "rti" ? (
+            <RtiWorkflowPanel workspaceMode={isFirm ? "firm" : "citizen"} />
           ) : null}
         </main>
       </div>
